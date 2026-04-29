@@ -2079,10 +2079,10 @@ function generateHtmlReport(
           (add, i) => `
         <div class="claude-md-item">
           <input type="checkbox" id="cmd-${i}" class="cmd-checkbox" checked data-text="${escapeHtml(add.prompt_scaffold || add.where || 'Add to CLAUDE.md')}\\n\\n${escapeHtml(add.addition)}">
-          <label for="cmd-${i}">
+          <label for="cmd-${i}" class="cmd-label">
             <code class="cmd-code">${escapeHtml(add.addition)}</code>
-            <button class="copy-btn" onclick="copyCmdItem(${i})">Copy</button>
           </label>
+          <button class="copy-btn" aria-label="Copy suggested CLAUDE.md addition" onclick="copyCmdItem(${i})">Copy</button>
           <div class="cmd-why">${escapeHtml(add.why)}</div>
         </div>
       `,
@@ -2111,7 +2111,7 @@ function generateHtmlReport(
             <div class="feature-example">
               <div class="example-code-row">
                 <code class="example-code">${escapeHtml(feat.example_code)}</code>
-                <button class="copy-btn" onclick="copyText(this)">Copy</button>
+                <button class="copy-btn" aria-label="Copy example code for ${escapeHtml(feat.feature || '')}" onclick="copyText(this)">Copy</button>
               </div>
             </div>
           </div>
@@ -2146,7 +2146,7 @@ function generateHtmlReport(
             <div class="prompt-label">Paste into Claude Code:</div>
             <div class="copyable-prompt-row">
               <code class="copyable-prompt">${escapeHtml(pat.copyable_prompt)}</code>
-              <button class="copy-btn" onclick="copyText(this)">Copy</button>
+              <button class="copy-btn" aria-label="Copy pattern prompt for ${escapeHtml(pat.title || '')}" onclick="copyText(this)">Copy</button>
             </div>
           </div>
           `
@@ -2178,7 +2178,7 @@ function generateHtmlReport(
           <div class="horizon-title">${escapeHtml(opp.title || '')}</div>
           <div class="horizon-possible">${escapeHtml(opp.whats_possible || '')}</div>
           ${opp.how_to_try ? `<div class="horizon-tip"><strong>Getting started:</strong> ${escapeHtml(opp.how_to_try)}</div>` : ''}
-          ${opp.copyable_prompt ? `<div class="pattern-prompt"><div class="prompt-label">Paste into Claude Code:</div><code>${escapeHtml(opp.copyable_prompt)}</code><button class="copy-btn" onclick="copyText(this)">Copy</button></div>` : ''}
+          ${opp.copyable_prompt ? `<div class="pattern-prompt"><div class="prompt-label">Paste into Claude Code:</div><code>${escapeHtml(opp.copyable_prompt)}</code><button class="copy-btn" aria-label="Copy prompt for ${escapeHtml(opp.title || '')}" onclick="copyText(this)">Copy</button></div>` : ''}
         </div>
       `,
         )
@@ -2319,7 +2319,8 @@ function generateHtmlReport(
     .claude-md-item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 10px 0; border-bottom: 1px solid #dbeafe; }
     .claude-md-item:last-child { border-bottom: none; }
     .cmd-checkbox { margin-top: 2px; }
-    .cmd-code { background: white; padding: 8px 12px; border-radius: 4px; font-size: 12px; color: #1e40af; border: 1px solid #bfdbfe; font-family: monospace; display: block; white-space: pre-wrap; word-break: break-word; flex: 1; }
+    .cmd-label { display: flex; flex: 1; min-width: 0; cursor: pointer; }
+    .cmd-code { background: white; padding: 8px 12px; border-radius: 4px; font-size: 12px; color: #1e40af; border: 1px solid #bfdbfe; font-family: monospace; display: block; white-space: pre-wrap; word-break: break-word; flex: 1; min-width: 0; }
     .cmd-why { font-size: 12px; color: #64748b; width: 100%; padding-left: 24px; margin-top: 4px; }
     .features-section, .patterns-section { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
     .feature-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; padding: 16px; }
@@ -2344,6 +2345,7 @@ function generateHtmlReport(
     .prompt-label { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
     .copy-btn { background: #e2e8f0; border: none; border-radius: 4px; padding: 4px 8px; font-size: 11px; cursor: pointer; color: #475569; flex-shrink: 0; }
     .copy-btn:hover { background: #cbd5e1; }
+    .copy-btn:focus-visible, .copy-all-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
     .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
     .chart-card { background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; }
     .chart-title { font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; margin-bottom: 12px; }
