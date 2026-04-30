@@ -1,0 +1,3 @@
+## 2024-04-30 - Refresh Button aria-label added
+**Learning:** For `vscode-extension/openclaude-vscode/src/extension.js`, it creates html templates with string literals. A button's content itself acts as a label to assistive tools, but if the content is generic like "Refresh", adding an explicit `aria-label` like "Refresh control center" provides better context to screen readers, instead of using `aria-label="${escapeHtml(action.label)}"` overriding `action.detail` completely in some cases like `renderActionButton`.
+**Action:** When adding ARIA labels to buttons containing visible text, ensure the label adds useful context without inappropriately overriding other descriptive inner elements.
