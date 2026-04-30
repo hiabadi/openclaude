@@ -846,7 +846,7 @@ function renderControlCenterHtml(status, options = {}) {
           </div>
           <div class="status-rail" role="group" aria-label="Runtime, provider, and profile status">
             ${viewModel.headerBadges.map(renderHeaderBadge).join('')}
-            <button class="refresh-button" id="refresh" type="button">Refresh</button>
+            <button class="refresh-button" id="refresh" type="button" aria-label="Refresh control center">Refresh</button>
           </div>
         </div>
         <section class="summary-grid" aria-label="Current launch summary">
