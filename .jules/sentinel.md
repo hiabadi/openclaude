@@ -1,0 +1,4 @@
+## 2025-04-30 - Command Injection via `shell: true` with unsanitized arguments
+**Vulnerability:** Found a command injection vulnerability in `src/utils/which.ts`. The code used `execa("where.exe ${command}", { shell: true })` and `execa("which ${command}", { shell: true })`. An attacker could pass a crafted `command` string containing shell metacharacters (e.g. `; rm -rf /`) to execute arbitrary code.
+**Learning:** Using `shell: true` with string concatenation is a pattern to look out for. When shell features (like pipes or redirects) are not needed, avoid `shell: true`.
+**Prevention:** Pass the command as an array of arguments, instead of a single formatted string, like `execa("where.exe", [command])`. This ensures that the system handles the arguments correctly, avoiding command injections.
