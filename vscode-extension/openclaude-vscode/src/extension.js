@@ -846,7 +846,7 @@ function renderControlCenterHtml(status, options = {}) {
           </div>
           <div class="status-rail" role="group" aria-label="Runtime, provider, and profile status">
             ${viewModel.headerBadges.map(renderHeaderBadge).join('')}
-            <button class="refresh-button" id="refresh" type="button">Refresh</button>
+            <button class="refresh-button" id="refresh" type="button" aria-label="Refresh workspace status" title="Refresh workspace status">Refresh</button>
           </div>
         </div>
         <section class="summary-grid" aria-label="Current launch summary">
@@ -1019,7 +1019,7 @@ class OpenClaudeControlCenterProvider {
   <div class="panel">
     <div class="title">Control Center Error</div>
     <div class="message">${escapeHtml(message)}</div>
-    <button id="refresh">Refresh</button>
+    <button id="refresh" type="button" aria-label="Refresh workspace status" title="Refresh workspace status">Refresh</button>
   </div>
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
