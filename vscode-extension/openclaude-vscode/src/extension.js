@@ -385,7 +385,7 @@ function renderDetailSection(section) {
 }
 
 function renderActionButton(action, variant = 'secondary') {
-  return `<button class="action-button ${variant}" id="${escapeHtml(action.id)}" type="button" ${action.disabled ? 'disabled aria-disabled="true"' : ''}>
+  return `<button class="action-button ${variant}" id="${escapeHtml(action.id)}" type="button" ${action.disabled ? 'aria-disabled="true"' : ''}>
     <span class="action-label">${escapeHtml(action.label)}</span>
     <span class="action-detail">${escapeHtml(action.detail)}</span>
   </button>`;
@@ -733,14 +733,14 @@ function renderControlCenterHtml(status, options = {}) {
         #241713;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
-    .action-button.secondary:hover:enabled,
-    .action-button.primary:hover:enabled,
+    .action-button.secondary:not([aria-disabled="true"]):hover,
+    .action-button.primary:not([aria-disabled="true"]):hover,
     .refresh-button:hover {
       border-color: rgba(240, 148, 100, 0.48);
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
-    .action-button:disabled {
+    .action-button[aria-disabled="true"] {
       cursor: not-allowed;
       opacity: 0.58;
       transform: none;
@@ -896,16 +896,23 @@ function renderControlCenterHtml(status, options = {}) {
 
   <script nonce="${nonce}">
     const vscode = acquireVsCodeApi();
-    document.getElementById('launch').addEventListener('click', () => vscode.postMessage({ type: 'launch' }));
-    document.getElementById('launchRoot').addEventListener('click', () => vscode.postMessage({ type: 'launchRoot' }));
-    document.getElementById('repo').addEventListener('click', () => vscode.postMessage({ type: 'repo' }));
-    document.getElementById('setup').addEventListener('click', () => vscode.postMessage({ type: 'setup' }));
-    document.getElementById('commands').addEventListener('click', () => vscode.postMessage({ type: 'commands' }));
-    document.getElementById('refresh').addEventListener('click', () => vscode.postMessage({ type: 'refresh' }));
+
+    function handleActionClick(event, type) {
+      const btn = event.currentTarget;
+      if (btn.getAttribute('aria-disabled') === 'true') return;
+      vscode.postMessage({ type });
+    }
+
+    document.getElementById('launch').addEventListener('click', (e) => handleActionClick(e, 'launch'));
+    document.getElementById('launchRoot').addEventListener('click', (e) => handleActionClick(e, 'launchRoot'));
+    document.getElementById('repo').addEventListener('click', (e) => handleActionClick(e, 'repo'));
+    document.getElementById('setup').addEventListener('click', (e) => handleActionClick(e, 'setup'));
+    document.getElementById('commands').addEventListener('click', (e) => handleActionClick(e, 'commands'));
+    document.getElementById('refresh').addEventListener('click', (e) => handleActionClick(e, 'refresh'));
 
     const profileButton = document.getElementById('openProfile');
     if (profileButton) {
-      profileButton.addEventListener('click', () => vscode.postMessage({ type: 'openProfile' }));
+      profileButton.addEventListener('click', (e) => handleActionClick(e, 'openProfile'));
     }
   </script>
 </body>
@@ -1016,7 +1023,7 @@ class OpenClaudeControlCenterProvider {
   </style>
 </head>
 <body>
-  <div class="panel">
+  <div class="panel" role="alert" aria-live="assertive">
     <div class="title">Control Center Error</div>
     <div class="message">${escapeHtml(message)}</div>
     <button id="refresh">Refresh</button>
