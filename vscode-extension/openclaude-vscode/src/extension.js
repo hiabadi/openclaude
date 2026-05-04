@@ -740,6 +740,11 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .action-button:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(1px);
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
@@ -1012,6 +1017,10 @@ class OpenClaudeControlCenterProvider {
       border-radius: 6px;
       padding: 8px 10px;
       cursor: pointer;
+      transition: transform 140ms ease;
+    }
+    button:active {
+      transform: translateY(1px);
     }
   </style>
 </head>

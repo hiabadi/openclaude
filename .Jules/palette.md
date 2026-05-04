@@ -1,0 +1,3 @@
+## 2025-02-28 - VS Code Webview Interactive Elements Lack Default Tactile Feedback
+**Learning:** Standard interactive elements (buttons, links) within VS Code webviews do not inherit default tactile feedback (e.g., hover scaling, active press states) from the parent editor environment unless explicitly defined. This makes them feel unresponsive compared to native VS Code UI.
+**Action:** Always manually define CSS `:active` and `:hover` states with tactile feedback (like `transform: translateY(1px)`) for interactive elements inside webviews to ensure they feel responsive.
