@@ -1,0 +1,3 @@
+## 2024-05-04 - Reduce array allocations in message ID lookups
+**Learning:** Chaining `.filter()`, `.map()`, and `.flatMap()` on the main `messages` or `normalizedMessages` arrays causes unnecessary GC pressure due to intermediate array allocations. This was observed in `getToolUseIDs` and `getToolResultIDs` within `src/utils/messages.ts`, which iterate over potentially very large histories.
+**Action:** Replace functional array method chains (e.g., `filter(...).map(...)` and `flatMap(...)` passed to `Object.fromEntries()`) with single-pass `for` loops when processing large arrays like `normalizedMessages`. This brings intermediate allocations from O(n) to O(1) inside the loop, easing GC pressure and improving render latency in the main UI component `Messages.tsx`.
