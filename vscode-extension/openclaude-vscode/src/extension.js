@@ -735,10 +735,18 @@ function renderControlCenterHtml(status, options = {}) {
     }
     .action-button.secondary:hover:enabled,
     .action-button.primary:hover:enabled,
-    .refresh-button:hover {
+    .refresh-button:hover,
+    .support-link:hover {
       border-color: rgba(240, 148, 100, 0.48);
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
+    }
+    .action-button.secondary:active:enabled,
+    .action-button.primary:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(1px);
+      background-color: rgba(240, 148, 100, 0.15);
     }
     .action-button:disabled {
       cursor: not-allowed;
