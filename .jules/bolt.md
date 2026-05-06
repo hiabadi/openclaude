@@ -1,0 +1,3 @@
+## 2024-05-06 - Replace chained array methods with single-pass loops
+**Learning:** Chaining functional array methods like `.filter().map()` or `.flatMap().map()` creates intermediate arrays and closures that cause unnecessary garbage collection pressure, especially for frequently executed functions on large datasets like `normalizeMessages` in `src/utils/messages.ts`.
+**Action:** When iterating over large data structures like the `messages` array in critical paths, use single-pass `for` loops to push results into a single pre-allocated array instead of chaining functional array methods. This optimizes performance without significantly sacrificing readability.
