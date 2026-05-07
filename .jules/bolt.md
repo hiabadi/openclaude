@@ -1,0 +1,3 @@
+## 2024-05-18 - Avoiding Chained Array Methods on Message Processing
+**Learning:** Iterating over large datasets like `messages` or `normalizedMessages` with chained functional array methods (e.g., `.flatMap().filter().map()`) can cause excessive intermediate array allocations. This increases memory footprint and puts unnecessary pressure on the garbage collector (GC), leading to micro-stutters during heavy message rendering or processing.
+**Action:** When extracting data from or transforming elements in core array structures (like traversing message loops or retrieving tool identifiers), use single-pass `for...of` loops rather than chained array methods, minimizing unnecessary garbage collection pressure and protecting performance on large message histories.
