@@ -1098,18 +1098,14 @@ export function hasUnresolvedHooks(
 export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
   [toolUseID: string]: boolean
 } {
-  return Object.fromEntries(
-    normalizedMessages.flatMap(_ =>
-      _.type === 'user' && _.message.content[0]?.type === 'tool_result'
-        ? [
-            [
-              _.message.content[0].tool_use_id,
-              _.message.content[0].is_error ?? false,
-            ],
-          ]
-        : ([] as [string, boolean][]),
-    ),
-  )
+  const result: { [toolUseID: string]: boolean } = {}
+  for (const msg of normalizedMessages) {
+    if (msg.type === 'user' && msg.message.content[0]?.type === 'tool_result') {
+      result[msg.message.content[0].tool_use_id] =
+        msg.message.content[0].is_error ?? false
+    }
+  }
+  return result
 }
 
 export function getSiblingToolUseIDs(
@@ -1136,11 +1132,15 @@ export function getSiblingToolUseIDs(
       _.type === 'assistant' && _.message.id === messageID,
   )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  const result = new Set<string>()
+  for (const siblingMsg of siblingMessages) {
+    for (const contentBlock of siblingMsg.message.content) {
+      if (contentBlock.type === 'tool_use') {
+        result.add(contentBlock.id)
+      }
+    }
+  }
+  return result
 }
 
 export type MessageLookups = {
