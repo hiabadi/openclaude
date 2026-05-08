@@ -745,16 +745,22 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
   // for all subsequent messages to maintain proper ordering and prevent duplicate UUIDs.
   // This flag is set to true once we encounter a message with multiple content blocks,
   // and remains true for all subsequent messages in the normalization process.
+  //
+  // Performance optimization (Bolt): Using a standard single-pass for loop instead of .flatMap().map() to reduce garbage collection pressure.
   let isNewChain = false
-  return messages.flatMap(message => {
+  const normalized: NormalizedMessage[] = []
+
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i]
     switch (message.type) {
       case 'assistant': {
         isNewChain = isNewChain || message.message.content.length > 1
-        return message.message.content.map((_, index) => {
+        for (let j = 0; j < message.message.content.length; j++) {
+          const _ = message.message.content[j]
           const uuid = isNewChain
-            ? deriveUUID(message.uuid, index)
+            ? deriveUUID(message.uuid, j)
             : message.uuid
-          return {
+          normalized.push({
             type: 'assistant' as const,
             timestamp: message.timestamp,
             message: {
@@ -769,32 +775,36 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
             error: message.error,
             isApiErrorMessage: message.isApiErrorMessage,
             advisorModel: message.advisorModel,
-          } as NormalizedAssistantMessage
-        })
+          } as NormalizedAssistantMessage)
+        }
+        break
       }
       case 'attachment':
-        return [message]
+        normalized.push(message)
+        break
       case 'progress':
-        return [message]
+        normalized.push(message)
+        break
       case 'system':
-        return [message]
+        normalized.push(message)
+        break
       case 'user': {
         if (typeof message.message.content === 'string') {
           const uuid = isNewChain ? deriveUUID(message.uuid, 0) : message.uuid
-          return [
-            {
-              ...message,
-              uuid,
-              message: {
-                ...message.message,
-                content: [{ type: 'text', text: message.message.content }],
-              },
-            } as NormalizedMessage,
-          ]
+          normalized.push({
+            ...message,
+            uuid,
+            message: {
+              ...message.message,
+              content: [{ type: 'text', text: message.message.content }],
+            },
+          } as NormalizedMessage)
+          break
         }
         isNewChain = isNewChain || message.message.content.length > 1
         let imageIndex = 0
-        return message.message.content.map((_, index) => {
+        for (let j = 0; j < message.message.content.length; j++) {
+          const _ = message.message.content[j]
           const isImage = _.type === 'image'
           // For image content blocks, extract just the ID for this image
           const imageId =
@@ -802,7 +812,7 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
               ? message.imagePasteIds[imageIndex]
               : undefined
           if (isImage) imageIndex++
-          return {
+          normalized.push({
             ...createUserMessage({
               content: [_],
               toolUseResult: message.toolUseResult,
@@ -814,12 +824,14 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
               imagePasteIds: imageId !== undefined ? [imageId] : undefined,
               origin: message.origin,
             }),
-            uuid: isNewChain ? deriveUUID(message.uuid, index) : message.uuid,
-          } as NormalizedMessage
-        })
+            uuid: isNewChain ? deriveUUID(message.uuid, j) : message.uuid,
+          } as NormalizedMessage)
+        }
+        break
       }
     }
-  })
+  }
+  return normalized
 }
 
 type ToolUseRequestMessage = NormalizedAssistantMessage & {
