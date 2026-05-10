@@ -1131,16 +1131,23 @@ export function getSiblingToolUseIDs(
   }
 
   const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // ⚡ Bolt Optimization: Use a single-pass loop instead of chaining .filter().flatMap().filter().map()
+  // This prevents unnecessary intermediate array allocations and reduces GC pressure when iterating over large messages arrays.
+  const siblingToolUseIDs = new Set<string>()
+  for (let i = 0; i < messages.length; i++) {
+    const msg = messages[i]
+    if (msg.type === 'assistant' && msg.message.id === messageID) {
+      for (let j = 0; j < msg.message.content.length; j++) {
+        const block = msg.message.content[j]
+        if (block.type === 'tool_use') {
+          siblingToolUseIDs.add(block.id)
+        }
+      }
+    }
+  }
+
+  return siblingToolUseIDs
 }
 
 export type MessageLookups = {
