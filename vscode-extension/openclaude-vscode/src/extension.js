@@ -740,6 +740,13 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .action-button.secondary:active:enabled,
+    .action-button.primary:active:enabled,
+    .refresh-button:active {
+      transform: translateY(1px);
+      background-color: rgba(240, 148, 100, 0.15);
+      border-color: rgba(240, 148, 100, 0.6);
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
@@ -771,6 +778,13 @@ function renderControlCenterHtml(status, options = {}) {
       color: inherit;
       cursor: pointer;
       text-align: left;
+    }
+    .support-link:hover {
+      color: var(--oc-accent-bright);
+    }
+    .support-link:active {
+      transform: translateY(1px);
+      color: var(--oc-accent-bright);
     }
     .support-link:first-of-type {
       border-top: 0;
