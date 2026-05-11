@@ -745,6 +745,11 @@ function renderControlCenterHtml(status, options = {}) {
       opacity: 0.58;
       transform: none;
     }
+    .action-button:active:enabled,
+    .support-link:active,
+    .refresh-button:active {
+      transform: translateY(1px);
+    }
     .action-label,
     .action-empty-title,
     .support-link-label {
@@ -775,6 +780,9 @@ function renderControlCenterHtml(status, options = {}) {
     .support-link:first-of-type {
       border-top: 0;
       padding-top: 0;
+    }
+    .support-link:hover .support-link-label {
+      color: var(--oc-accent-bright);
     }
     .tone-positive .rail-value,
     .tone-positive .detail-summary {
@@ -1012,6 +1020,12 @@ class OpenClaudeControlCenterProvider {
       border-radius: 6px;
       padding: 8px 10px;
       cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+    button:active {
+      transform: translateY(1px);
     }
   </style>
 </head>
