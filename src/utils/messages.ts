@@ -1098,18 +1098,16 @@ export function hasUnresolvedHooks(
 export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
   [toolUseID: string]: boolean
 } {
-  return Object.fromEntries(
-    normalizedMessages.flatMap(_ =>
-      _.type === 'user' && _.message.content[0]?.type === 'tool_result'
-        ? [
-            [
-              _.message.content[0].tool_use_id,
-              _.message.content[0].is_error ?? false,
-            ],
-          ]
-        : ([] as [string, boolean][]),
-    ),
-  )
+  // Performance optimization: Using a single-pass for loop instead of
+  // Object.fromEntries(normalizedMessages.flatMap(...)) prevents allocating
+  // intermediate arrays and tuples, reducing GC pressure for long message histories.
+  const result: { [toolUseID: string]: boolean } = {}
+  for (const msg of normalizedMessages) {
+    if (msg.type === 'user' && msg.message.content[0]?.type === 'tool_result') {
+      result[msg.message.content[0].tool_use_id] = msg.message.content[0].is_error ?? false
+    }
+  }
+  return result
 }
 
 export function getSiblingToolUseIDs(
@@ -1131,16 +1129,21 @@ export function getSiblingToolUseIDs(
   }
 
   const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
+  const resultSet = new Set<string>()
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // Performance optimization: Replaced siblingMessages.flatMap(...filter(...).map(...))
+  // with a single-pass nested loop to prevent allocating intermediate arrays.
+  for (const msg of messages) {
+    if (msg.type === 'assistant' && msg.message.id === messageID) {
+      for (const block of msg.message.content) {
+        if (block.type === 'tool_use') {
+          resultSet.add(block.id)
+        }
+      }
+    }
+  }
+
+  return resultSet
 }
 
 export type MessageLookups = {
