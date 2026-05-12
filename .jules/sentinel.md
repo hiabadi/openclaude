@@ -1,0 +1,4 @@
+## $(date +%Y-%m-%d) - Command Injection in windowsPaths.ts via execSync_DEPRECATED
+**Vulnerability:** Found command injection risks in `src/utils/windowsPaths.ts` where `execSync_DEPRECATED` was used with string interpolation for `dir "${path}"` and `where.exe ${executable}` commands.
+**Learning:** Checking file existence via shell commands (`dir`) is both a security risk and inefficient. Bypassing the shell and using native Node.js APIs (`fs.existsSync`) eliminates this class of injection entirely and improves cross-platform reliability. Where subprocesses are required, argument arrays with `execFileSync` prevent argument splintering and injection.
+**Prevention:** Prefer native APIs (`fs.existsSync`) over shelling out for filesystem operations. When calling external executables synchronously, use `child_process.execFileSync` with argument arrays instead of string-concatenated `execSync` wrappers.
