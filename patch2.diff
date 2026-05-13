@@ -1,0 +1,16 @@
+--- vscode-extension/openclaude-vscode/src/extension.js
++++ vscode-extension/openclaude-vscode/src/extension.js
+@@ -1014,6 +1014,13 @@
+       border-radius: 6px;
+       padding: 8px 10px;
+       cursor: pointer;
++      transition: background-color 140ms ease, opacity 140ms ease;
++    }
++    button:hover {
++      background: var(--vscode-button-hoverBackground);
++    }
++    button:active {
++      opacity: 0.8;
+     }
+   </style>
+ </head>
