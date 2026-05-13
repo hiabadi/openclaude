@@ -1,0 +1,24 @@
+<<<<<<< SEARCH
+export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
+  [toolUseID: string]: boolean
+} {
+  const result: { [toolUseID: string]: boolean } = {}
+  for (let i = 0; i < normalizedMessages.length; i++) {
+=======
+export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
+  [toolUseID: string]: boolean
+} {
+  // Performance optimization: use single-pass for-loop instead of
+  // Object.fromEntries(flatMap(...)) to avoid large intermediate arrays and GC overhead.
+  const result: { [toolUseID: string]: boolean } = {}
+  for (let i = 0; i < normalizedMessages.length; i++) {
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  let unnormalizedMessage: AssistantMessage | undefined = undefined;
+  for (let i = 0; i < messages.length; i++) {
+=======
+  // Performance optimization: use single-pass for-loop instead of .find() and .filter().map().flatMap()
+  // to avoid large intermediate arrays and GC overhead.
+  let unnormalizedMessage: AssistantMessage | undefined = undefined;
+  for (let i = 0; i < messages.length; i++) {
+>>>>>>> REPLACE
