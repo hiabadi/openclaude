@@ -1,0 +1,4 @@
+## 2025-02-23 - Command Injection in Shell Execution
+**Vulnerability:** Command injection vulnerability in `src/utils/which.ts` caused by passing user-controlled strings (commands) via string interpolation directly into `execa` with `shell: true` and `child_process.execSync` wrappers.
+**Learning:** Shell execution with string interpolation (e.g., `` execa(`where.exe ${command}`, { shell: true }) ``) evaluates spaces and shell operators. Passing malicious arguments (e.g., `npm; echo INJECTED`) can lead to arbitrary code execution.
+**Prevention:** Avoid `shell: true` where possible. Instead of string interpolation, pass the command as the primary argument and subsequent arguments as an array to `execa` or `execFileSync` (e.g., `execa('where.exe', [command], { shell: false })`). Always use arrays for arguments to ensure they are escaped automatically.
