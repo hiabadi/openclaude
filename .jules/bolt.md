@@ -1,0 +1,3 @@
+## 2024-05-17 - [Array Chaining Optimizations]
+**Learning:** Found several places where large message arrays chained `.filter().map()` operations together. This causes multiple passes over the array and excessive garbage collection from intermediary arrays. Refactoring them to a single pass inside a `for` loop is a very common micro-optimization, which has significant benefits when the arrays are large or processing occurs frequently (like in React render loops or central message utils).
+**Action:** Identify and rewrite frequent `.filter().map()` operations on central data paths (like `messages.ts`) into a single `for` loop. Avoid doing this everywhere to maintain readability, but apply to identified hot paths.

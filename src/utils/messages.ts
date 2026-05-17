@@ -1137,9 +1137,15 @@ export function getSiblingToolUseIDs(
   )
 
   return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
+    siblingMessages.flatMap(_ => {
+      const ids: string[] = []
+      for (const block of _.message.content) {
+        if (block.type === 'tool_use') {
+          ids.push((block as any).id)
+        }
+      }
+      return ids
+    }),
   )
 }
 
@@ -1896,7 +1902,12 @@ function sanitizeErrorToolResultContent(
       if (!Array.isArray(trContent)) return b
       if (trContent.every(c => c.type === 'text')) return b
       changed = true
-      const texts = trContent.filter(c => c.type === 'text').map(c => c.text)
+      const texts: string[] = []
+      for (const c of trContent) {
+        if (c.type === 'text') {
+          texts.push(c.text)
+        }
+      }
       const textOnly: TextBlockParam[] =
         texts.length > 0 ? [{ type: 'text', text: texts.join('\n\n') }] : []
       return { ...b, content: textOnly }
@@ -2894,10 +2905,13 @@ export function extractTextContent(
   blocks: readonly { readonly type: string }[],
   separator = '',
 ): string {
-  return blocks
-    .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
-    .map(b => b.text)
-    .join(separator)
+  const texts: string[] = []
+  for (const b of blocks) {
+    if (b.type === 'text' && 'text' in b && typeof b.text === 'string') {
+      texts.push(b.text)
+    }
+  }
+  return texts.join(separator)
 }
 
 export function getContentText(
