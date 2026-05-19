@@ -1,0 +1,3 @@
+## 2025-02-20 - Webview Interaction States
+**Learning:** VS Code webviews do not automatically inherit native OS or VS Code UI interaction states (like `:hover` and `:active`) by default.
+**Action:** Always explicitly define CSS `:active` and `:hover` states with tactile feedback (e.g., `transform: translateY()`, background color changes) for interactive elements in webviews to maintain consistent UX.
