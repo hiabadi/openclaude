@@ -1,0 +1,3 @@
+## 2024-05-21 - [Array Method Chaining Optimization]
+**Learning:** Chaining array methods like \`.filter().flatMap().filter().map()\` creates multiple intermediate arrays, leading to increased memory allocation and garbage collection pressure, especially in performance-critical code paths or heavily nested loops like \`getSiblingToolUseIDs\`.
+**Action:** Replace long array method chains with single-pass \`for\` loops in performance-critical code, or use a \`Set\` and \`for..of\` loops directly. Avoid running Prettier on the entire file and introducing unrelated formatting changes, stick to formatting only the modified blocks.

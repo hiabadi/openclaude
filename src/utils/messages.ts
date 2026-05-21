@@ -1131,16 +1131,24 @@ export function getSiblingToolUseIDs(
   }
 
   const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // PERFORMANCE: Avoid chaining array methods (.filter().flatMap().filter().map())
+  // on the messages array to reduce unnecessary intermediate array allocations
+  // and garbage collection pressure.
+  const result = new Set<string>()
+  for (const msg of messages) {
+    if (msg.type === 'assistant' && msg.message.id === messageID) {
+      if (Array.isArray(msg.message.content)) {
+        for (const block of msg.message.content) {
+          if (block.type === 'tool_use') {
+            result.add(block.id)
+          }
+        }
+      }
+    }
+  }
+
+  return result
 }
 
 export type MessageLookups = {
@@ -1896,7 +1904,16 @@ function sanitizeErrorToolResultContent(
       if (!Array.isArray(trContent)) return b
       if (trContent.every(c => c.type === 'text')) return b
       changed = true
-      const texts = trContent.filter(c => c.type === 'text').map(c => c.text)
+
+      // PERFORMANCE: Avoid chaining array methods (.filter().map())
+      // to reduce intermediate array allocations
+      const texts: string[] = []
+      for (const c of trContent) {
+        if (c.type === 'text' && typeof c.text === 'string') {
+          texts.push(c.text)
+        }
+      }
+
       const textOnly: TextBlockParam[] =
         texts.length > 0 ? [{ type: 'text', text: texts.join('\n\n') }] : []
       return { ...b, content: textOnly }
