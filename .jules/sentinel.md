@@ -1,0 +1,4 @@
+## 2025-02-16 - [Fix Command Injection in which utility]
+**Vulnerability:** The `whichNodeAsync` and `whichNodeSync` utility functions were using `execa` with `{ shell: true }` and `execSync_DEPRECATED` while passing the user-provided `command` parameter directly into the shell string. This posed a command injection vulnerability if unsanitized user input was ever passed to the `which` function.
+**Learning:** Shell execution functions must not be passed untrusted string arguments when `{ shell: true }` is enabled or when using legacy wrapper functions that execute via shell under the hood. Even standard utilities might expose injection points if their execution primitives use shell contexts.
+**Prevention:** Avoid `shell: true` and pass arguments as an array using `execa` or `execFileSync` instead.
