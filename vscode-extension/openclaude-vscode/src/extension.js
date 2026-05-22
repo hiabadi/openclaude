@@ -735,10 +735,18 @@ function renderControlCenterHtml(status, options = {}) {
     }
     .action-button.secondary:hover:enabled,
     .action-button.primary:hover:enabled,
-    .refresh-button:hover {
+    .refresh-button:hover,
+    .support-link:hover {
       border-color: rgba(240, 148, 100, 0.48);
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
+    }
+    .action-button:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(0);
+      background-color: rgba(240, 148, 100, 0.15);
+      border-color: rgba(240, 148, 100, 0.6);
     }
     .action-button:disabled {
       cursor: not-allowed;
@@ -764,17 +772,18 @@ function renderControlCenterHtml(status, options = {}) {
       width: 100%;
       display: grid;
       gap: 4px;
-      padding: 12px 0;
-      border: 0;
+      padding: 12px 10px;
+      border: 1px solid transparent;
       border-top: 1px solid rgba(220, 195, 170, 0.08);
+      border-radius: 8px;
       background: transparent;
       color: inherit;
       cursor: pointer;
       text-align: left;
+      transition: background 140ms ease, transform 140ms ease, border-color 140ms ease;
     }
     .support-link:first-of-type {
-      border-top: 0;
-      padding-top: 0;
+      border-top: 1px solid transparent;
     }
     .tone-positive .rail-value,
     .tone-positive .detail-summary {
