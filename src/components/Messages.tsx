@@ -496,12 +496,24 @@ const MessagesImpl = ({
     const compactAwareMessages = verbose || isFullscreenEnvEnabled() ? normalizedMessages : getMessagesAfterCompactBoundary(normalizedMessages, {
       includeSnipped: true
     });
-    const messagesToShowNotTruncated = reorderMessagesInUI(compactAwareMessages.filter((msg_2): msg_2 is Exclude<NormalizedMessage, ProgressMessageType> => msg_2.type !== 'progress')
-    // CC-724: drop attachment messages that AttachmentMessage renders as
-    // null (hook_success, hook_additional_context, hook_cancelled, etc.)
-    // BEFORE counting/slicing so they don't inflate the "N messages"
-    // count in ctrl-o or consume slots in the 200-message render cap.
-    .filter(msg_3 => !isNullRenderingAttachment(msg_3)).filter(_ => shouldShowUserMessage(_, isTranscriptMode)), syntheticStreamingToolUseMessages);
+    // Combine 3 filter passes into a single loop to avoid multiple intermediate
+    // array allocations which cause unnecessary GC pressure and stop-the-world pauses.
+    const filteredCompactAwareMessages: Exclude<NormalizedMessage, ProgressMessageType>[] = [];
+    for (let i = 0; i < compactAwareMessages.length; i++) {
+      const msg = compactAwareMessages[i];
+      if (msg.type !== 'progress') {
+        // CC-724: drop attachment messages that AttachmentMessage renders as
+        // null (hook_success, hook_additional_context, hook_cancelled, etc.)
+        // BEFORE counting/slicing so they don't inflate the "N messages"
+        // count in ctrl-o or consume slots in the 200-message render cap.
+        if (!isNullRenderingAttachment(msg)) {
+          if (shouldShowUserMessage(msg, isTranscriptMode)) {
+            filteredCompactAwareMessages.push(msg as Exclude<NormalizedMessage, ProgressMessageType>);
+          }
+        }
+      }
+    }
+    const messagesToShowNotTruncated = reorderMessagesInUI(filteredCompactAwareMessages, syntheticStreamingToolUseMessages);
     // Three-tier filtering. Transcript mode (ctrl+o screen) is truly unfiltered.
     // Brief-only: SendUserMessage + user input only. Default: drop redundant
     // assistant text in turns where SendUserMessage was called (the model's

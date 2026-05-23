@@ -1,0 +1,4 @@
+
+## 2024-05-18 - Loop Fusion over Large Message Arrays
+**Learning:** In React components like `Messages.tsx`, chained `.filter()` array methods over large datasets (e.g., `normalizedMessages` which can scale to 27k+ items) create multiple intermediate array allocations that lead to heavy Garbage Collection (GC) pressure and stop-the-world pauses (100-173ms). Reviewers might mistakenly classify loop fusion as a "micro-optimization" by assuming a small data size, missing the repo-specific context of massive message arrays.
+**Action:** Always combine chained `.filter().map()` operations into a single-pass `for...of` or `for(let i=0;...)` loop when iterating over chat messages to reduce GC pressure. Explicitly document in PRs/comments that the dataset scales to tens of thousands of items to justify the optimization.
