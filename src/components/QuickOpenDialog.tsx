@@ -79,7 +79,19 @@ export function QuickOpenDialog(t0) {
         if (gen !== queryGenRef.current) {
           return;
         }
-        const paths = items.filter(_temp).map(_temp2).filter(_temp3).map(_temp4);
+
+        // ⚡ Bolt: Single-pass iteration to reduce Garbage Collection (GC) overhead when processing large file lists
+        const paths = [];
+        for (let i = 0; i < items.length; i++) {
+          const item = items[i];
+          if (item.id.startsWith("file-")) {
+            const displayText = item.displayText;
+            if (!displayText.endsWith(path.sep)) {
+              paths.push(displayText.split(path.sep).join("/"));
+            }
+          }
+        }
+
         setResults(paths);
       });
     };
@@ -228,16 +240,4 @@ function _temp6(q_0) {
 }
 function _temp5(p_3) {
   return p_3;
-}
-function _temp4(p_0) {
-  return p_0.split(path.sep).join("/");
-}
-function _temp3(p) {
-  return !p.endsWith(path.sep);
-}
-function _temp2(i_0) {
-  return i_0.displayText;
-}
-function _temp(i) {
-  return i.id.startsWith("file-");
 }
