@@ -740,6 +740,16 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .support-link:hover .support-link-label {
+      color: var(--oc-accent-bright);
+    }
+    .action-button:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(0) scale(0.98);
+      opacity: 0.85;
+      transition: transform 50ms ease, opacity 50ms ease;
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
