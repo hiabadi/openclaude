@@ -1,0 +1,3 @@
+## 2026-05-26 - [Avoid array method chaining on large scale components]
+**Learning:** Chaining array methods like `.filter().flatMap().filter().map()` over large arrays (e.g., 27,000+ items as documented in architecture constraints) creates significant Garbage Collection (GC) pressure due to repeated intermediate array allocations.
+**Action:** Replace multiple chained array methods on large loops with a single-pass `for` loop to avoid intermediate allocations and reduce GC overhead, even if standard linters/code review consider this a "micro-optimization" for small arrays.

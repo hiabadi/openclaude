@@ -1131,16 +1131,25 @@ export function getSiblingToolUseIDs(
   }
 
   const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // Performance Optimization: The messages array can grow large (27,000+ items).
+  // Avoid array method chaining (.filter().flatMap().filter().map()) which creates
+  // intermediate arrays and increases GC pressure. Use a single-pass loop instead.
+  const siblingToolUseIds = new Set<string>()
+  for (let i = 0; i < messages.length; i++) {
+    const msg = messages[i]
+    if (msg.type === 'assistant' && msg.message.id === messageID) {
+      const content = msg.message.content
+      for (let j = 0; j < content.length; j++) {
+        const block = content[j]
+        if (block.type === 'tool_use') {
+          siblingToolUseIds.add(block.id)
+        }
+      }
+    }
+  }
+
+  return siblingToolUseIds
 }
 
 export type MessageLookups = {
