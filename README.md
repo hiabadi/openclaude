@@ -22,6 +22,11 @@ Use OpenAI-compatible APIs, Gemini, GitHub Models, Codex, Ollama, Atomic Chat, a
 
 ## Quick Start
 
+### Requirements
+
+- Node.js 20 or newer
+- A terminal window
+
 ### Install
 
 ```bash
