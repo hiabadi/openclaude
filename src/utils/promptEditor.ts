@@ -1,3 +1,4 @@
+import { parse as parseShellQuote } from 'shell-quote'
 import {
   expandPastedTextRefs,
   formatPastedTextRef,
@@ -6,7 +7,7 @@ import {
 import instances from '../ink/instances.js'
 import type { PastedContent } from './config.js'
 import { classifyGuiEditor, getExternalEditor } from './editor.js'
-import { execSync_DEPRECATED } from './execSyncWrapper.js'
+import { execFileSync } from 'child_process'
 import { getFsImplementation } from './fsOperations.js'
 import { toIDEDisplayName } from './ide.js'
 import { writeFileSync_DEPRECATED } from './slowOperations.js'
@@ -66,7 +67,16 @@ export function editFileInEditor(filePath: string): EditorResult {
   try {
     // Use override command if available, otherwise use the editor as-is
     const editorCommand = EDITOR_OVERRIDES[editor] ?? editor
-    execSync_DEPRECATED(`${editorCommand} "${filePath}"`, {
+
+    // Use shell-quote to parse the editor command safely
+    const parsedCommand = parseShellQuote(editorCommand)
+    // Map any parse objects (like env vars) back to strings if necessary, though typical editor commands are just strings
+    const commandArgs = parsedCommand.map(arg => typeof arg === 'string' ? arg : arg.op || '')
+    const executable = commandArgs[0] || editorCommand
+    const args = [...commandArgs.slice(1), filePath]
+
+    execFileSync(executable, args, {
+
       stdio: 'inherit',
     })
 
