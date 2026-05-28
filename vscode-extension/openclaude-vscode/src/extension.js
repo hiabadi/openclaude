@@ -740,6 +740,11 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .action-button:active:enabled,
+    .refresh-button:active {
+      transform: translateY(0);
+      background-color: rgba(240, 148, 100, 0.15);
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
@@ -775,6 +780,13 @@ function renderControlCenterHtml(status, options = {}) {
     .support-link:first-of-type {
       border-top: 0;
       padding-top: 0;
+    }
+    .support-link:hover .support-link-label {
+      color: var(--oc-accent-bright);
+      text-decoration: underline;
+    }
+    .support-link:active {
+      opacity: 0.7;
     }
     .tone-positive .rail-value,
     .tone-positive .detail-summary {
