@@ -69,6 +69,14 @@ export OPENAI_BASE_URL=https://api.deepseek.com/v1
 export OPENAI_MODEL=deepseek-chat
 ```
 
+### Google Gemini (Native)
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key-here
+export GEMINI_MODEL=gemini-2.0-flash
+```
+
 ### Google Gemini via OpenRouter
 
 ```bash
@@ -160,6 +168,10 @@ export OPENAI_MODEL=gpt-4o
 | `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
 | `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
+| `CLAUDE_CODE_USE_GEMINI` | No | Set to `1` to enable the native Google Gemini provider |
+| `GEMINI_API_KEY` | Yes* | Your Gemini API key (`*` required if using GEMINI provider) |
+| `GEMINI_MODEL` | No | Gemini model name, defaulting to `gemini-2.0-flash` |
+| `GEMINI_BASE_URL` | No | Gemini API endpoint override |
 | `CODEX_API_KEY` | Codex only | Codex or ChatGPT access token override |
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
