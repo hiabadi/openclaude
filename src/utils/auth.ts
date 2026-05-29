@@ -1,6 +1,6 @@
 import chalk from 'chalk'
 import { exec } from 'child_process'
-import { execa } from 'execa'
+import { execa, execaCommand } from 'execa'
 import { mkdir, stat } from 'fs/promises'
 import memoize from 'lodash-es/memoize.js'
 import { join } from 'path'
@@ -652,17 +652,20 @@ async function runAwsAuthRefresh(): Promise<boolean> {
 // Long enough for browser-based SSO flows, short enough to prevent indefinite hangs.
 const AWS_AUTH_REFRESH_TIMEOUT_MS = 3 * 60 * 1000
 
-export function refreshAwsAuth(awsAuthRefresh: string): Promise<boolean> {
+export async function refreshAwsAuth(awsAuthRefresh: string): Promise<boolean> {
   logForDebugging('Running AWS auth refresh command')
   // Start tracking authentication status
   const authStatusManager = AwsAuthStatusManager.getInstance()
   authStatusManager.startAuthentication()
 
-  return new Promise(resolve => {
-    const refreshProc = exec(awsAuthRefresh, {
+  try {
+    // SECURITY: CWE-78 - using execaCommand safely parses arguments without spawning a shell, preventing command injection
+    const refreshProc = execaCommand(awsAuthRefresh, {
       timeout: AWS_AUTH_REFRESH_TIMEOUT_MS,
+      reject: false,
     })
-    refreshProc.stdout!.on('data', data => {
+
+    refreshProc.stdout!.on('data', (data: Buffer | string) => {
       const output = data.toString().trim()
       if (output) {
         // Add output to status manager for UI display
@@ -672,7 +675,7 @@ export function refreshAwsAuth(awsAuthRefresh: string): Promise<boolean> {
       }
     })
 
-    refreshProc.stderr!.on('data', data => {
+    refreshProc.stderr!.on('data', (data: Buffer | string) => {
       const error = data.toString().trim()
       if (error) {
         authStatusManager.setError(error)
@@ -680,27 +683,34 @@ export function refreshAwsAuth(awsAuthRefresh: string): Promise<boolean> {
       }
     })
 
-    refreshProc.on('close', (code, signal) => {
-      if (code === 0) {
-        logForDebugging('AWS auth refresh completed successfully')
-        authStatusManager.endAuthentication(true)
-        void resolve(true)
-      } else {
-        const timedOut = signal === 'SIGTERM'
-        const message = timedOut
-          ? chalk.red(
-              'AWS auth refresh timed out after 3 minutes. Run your auth command manually in a separate terminal.',
-            )
-          : chalk.red(
-              'Error running awsAuthRefresh (in settings or ~/.claude.json):',
-            )
-        // biome-ignore lint/suspicious/noConsole:: intentional console output
-        console.error(message)
-        authStatusManager.endAuthentication(false)
-        void resolve(false)
-      }
-    })
-  })
+    const result = await refreshProc
+
+    if (result.exitCode === 0 && !result.isCanceled && !result.timedOut) {
+      logForDebugging('AWS auth refresh completed successfully')
+      authStatusManager.endAuthentication(true)
+      return true
+    } else {
+      const message = result.timedOut
+        ? chalk.red(
+            'AWS auth refresh timed out after 3 minutes. Run your auth command manually in a separate terminal.',
+          )
+        : chalk.red(
+            'Error running awsAuthRefresh (in settings or ~/.claude.json):',
+          )
+      // biome-ignore lint/suspicious/noConsole:: intentional console output
+      console.error(message)
+      authStatusManager.endAuthentication(false)
+      return false
+    }
+  } catch (error) {
+    const message = chalk.red(
+      'Error running awsAuthRefresh (in settings or ~/.claude.json):',
+    )
+    // biome-ignore lint/suspicious/noConsole:: intentional console output
+    console.error(message)
+    authStatusManager.endAuthentication(false)
+    return false
+  }
 }
 
 /**
@@ -919,18 +929,21 @@ async function runGcpAuthRefresh(): Promise<boolean> {
 // Long enough for browser-based auth flows, short enough to prevent indefinite hangs.
 const GCP_AUTH_REFRESH_TIMEOUT_MS = 3 * 60 * 1000
 
-export function refreshGcpAuth(gcpAuthRefresh: string): Promise<boolean> {
+export async function refreshGcpAuth(gcpAuthRefresh: string): Promise<boolean> {
   logForDebugging('Running GCP auth refresh command')
   // Start tracking authentication status. AwsAuthStatusManager is cloud-provider-agnostic
   // despite the name — print.ts emits its updates as generic SDK 'auth_status' messages.
   const authStatusManager = AwsAuthStatusManager.getInstance()
   authStatusManager.startAuthentication()
 
-  return new Promise(resolve => {
-    const refreshProc = exec(gcpAuthRefresh, {
+  try {
+    // SECURITY: CWE-78 - using execaCommand safely parses arguments without spawning a shell, preventing command injection
+    const refreshProc = execaCommand(gcpAuthRefresh, {
       timeout: GCP_AUTH_REFRESH_TIMEOUT_MS,
+      reject: false,
     })
-    refreshProc.stdout!.on('data', data => {
+
+    refreshProc.stdout!.on('data', (data: Buffer | string) => {
       const output = data.toString().trim()
       if (output) {
         // Add output to status manager for UI display
@@ -940,7 +953,7 @@ export function refreshGcpAuth(gcpAuthRefresh: string): Promise<boolean> {
       }
     })
 
-    refreshProc.stderr!.on('data', data => {
+    refreshProc.stderr!.on('data', (data: Buffer | string) => {
       const error = data.toString().trim()
       if (error) {
         authStatusManager.setError(error)
@@ -948,27 +961,34 @@ export function refreshGcpAuth(gcpAuthRefresh: string): Promise<boolean> {
       }
     })
 
-    refreshProc.on('close', (code, signal) => {
-      if (code === 0) {
-        logForDebugging('GCP auth refresh completed successfully')
-        authStatusManager.endAuthentication(true)
-        void resolve(true)
-      } else {
-        const timedOut = signal === 'SIGTERM'
-        const message = timedOut
-          ? chalk.red(
-              'GCP auth refresh timed out after 3 minutes. Run your auth command manually in a separate terminal.',
-            )
-          : chalk.red(
-              'Error running gcpAuthRefresh (in settings or ~/.claude.json):',
-            )
-        // biome-ignore lint/suspicious/noConsole:: intentional console output
-        console.error(message)
-        authStatusManager.endAuthentication(false)
-        void resolve(false)
-      }
-    })
-  })
+    const result = await refreshProc
+
+    if (result.exitCode === 0 && !result.isCanceled && !result.timedOut) {
+      logForDebugging('GCP auth refresh completed successfully')
+      authStatusManager.endAuthentication(true)
+      return true
+    } else {
+      const message = result.timedOut
+        ? chalk.red(
+            'GCP auth refresh timed out after 3 minutes. Run your auth command manually in a separate terminal.',
+          )
+        : chalk.red(
+            'Error running gcpAuthRefresh (in settings or ~/.claude.json):',
+          )
+      // biome-ignore lint/suspicious/noConsole:: intentional console output
+      console.error(message)
+      authStatusManager.endAuthentication(false)
+      return false
+    }
+  } catch (error) {
+    const message = chalk.red(
+      'Error running gcpAuthRefresh (in settings or ~/.claude.json):',
+    )
+    // biome-ignore lint/suspicious/noConsole:: intentional console output
+    console.error(message)
+    authStatusManager.endAuthentication(false)
+    return false
+  }
 }
 
 /**
