@@ -1098,18 +1098,18 @@ export function hasUnresolvedHooks(
 export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
   [toolUseID: string]: boolean
 } {
-  return Object.fromEntries(
-    normalizedMessages.flatMap(_ =>
-      _.type === 'user' && _.message.content[0]?.type === 'tool_result'
-        ? [
-            [
-              _.message.content[0].tool_use_id,
-              _.message.content[0].is_error ?? false,
-            ],
-          ]
-        : ([] as [string, boolean][]),
-    ),
-  )
+  // perf: avoid flatMap and temporary intermediate arrays
+  const result: { [toolUseID: string]: boolean } = {}
+  for (let i = 0; i < normalizedMessages.length; i++) {
+    const msg = normalizedMessages[i]
+    if (msg.type === 'user') {
+      const firstBlock = msg.message.content[0]
+      if (firstBlock?.type === 'tool_result') {
+        result[firstBlock.tool_use_id] = firstBlock.is_error ?? false
+      }
+    }
+  }
+  return result
 }
 
 export function getSiblingToolUseIDs(
@@ -1136,11 +1136,21 @@ export function getSiblingToolUseIDs(
       _.type === 'assistant' && _.message.id === messageID,
   )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // perf: avoid array allocations from map/filter/flatMap to reduce GC pressure
+  const toolUseIDs = new Set<string>()
+  for (let i = 0; i < siblingMessages.length; i++) {
+    const content = siblingMessages[i].message.content
+    if (Array.isArray(content)) {
+      for (let j = 0; j < content.length; j++) {
+        const block = content[j]
+        if (block.type === 'tool_use') {
+          toolUseIDs.add(block.id)
+        }
+      }
+    }
+  }
+
+  return toolUseIDs
 }
 
 export type MessageLookups = {
@@ -2828,15 +2838,24 @@ export function filterUnresolvedToolUses(messages: Message[]): Message[] {
     if (msg.type !== 'assistant') return true
     const content = msg.message.content
     if (!Array.isArray(content)) return true
-    const toolUseBlockIds: string[] = []
-    for (const b of content) {
+
+    // perf: avoid temporary array and closure allocations
+    let hasToolUse = false
+    let hasResolvedToolUse = false
+
+    for (let i = 0; i < content.length; i++) {
+      const b = content[i]
       if (b.type === 'tool_use') {
-        toolUseBlockIds.push(b.id)
+        hasToolUse = true
+        if (!unresolvedIds.has(b.id)) {
+          hasResolvedToolUse = true
+          break
+        }
       }
     }
-    if (toolUseBlockIds.length === 0) return true
-    // Remove message only if ALL its tool_use blocks are unresolved
-    return !toolUseBlockIds.every(id => unresolvedIds.has(id))
+
+    if (!hasToolUse) return true
+    return hasResolvedToolUse
   })
 }
 
