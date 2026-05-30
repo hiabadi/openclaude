@@ -85,6 +85,26 @@ $env:OPENAI_MODEL="qwen2.5-coder:7b"
 openclaude
 ```
 
+### Fastest GitHub Models setup
+
+macOS / Linux:
+
+```bash
+export CLAUDE_CODE_USE_GITHUB=1
+export GITHUB_TOKEN=ghp_your-token-here
+
+openclaude
+```
+
+Windows PowerShell:
+
+```powershell
+$env:CLAUDE_CODE_USE_GITHUB="1"
+$env:GITHUB_TOKEN="ghp_your-token-here"
+
+openclaude
+```
+
 ## Setup Guides
 
 Beginner-friendly guides:
