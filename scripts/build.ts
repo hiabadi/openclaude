@@ -166,8 +166,6 @@ export async function handleBgFlag() { throw new Error("Background sessions are 
           'plist',
           'cacache',
           'fuse',
-          'code-excerpt',
-          'stack-utils',
         ]) {
           build.onResolve({ filter: new RegExp(`^${mod}$`) }, () => ({
             path: mod,
@@ -368,7 +366,6 @@ ${exports}
     '@opentelemetry/exporter-prometheus',
     '@opentelemetry/resources',
     '@opentelemetry/sdk-trace-base',
-    '@opentelemetry/sdk-trace-node',
     '@opentelemetry/sdk-logs',
     '@opentelemetry/sdk-metrics',
     '@opentelemetry/semantic-conventions',
