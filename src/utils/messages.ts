@@ -1098,18 +1098,15 @@ export function hasUnresolvedHooks(
 export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
   [toolUseID: string]: boolean
 } {
-  return Object.fromEntries(
-    normalizedMessages.flatMap(_ =>
-      _.type === 'user' && _.message.content[0]?.type === 'tool_result'
-        ? [
-            [
-              _.message.content[0].tool_use_id,
-              _.message.content[0].is_error ?? false,
-            ],
-          ]
-        : ([] as [string, boolean][]),
-    ),
-  )
+  // perf: avoid array flatMap chain and intermediate arrays to reduce GC overhead
+  const results: { [toolUseID: string]: boolean } = {}
+  for (const msg of normalizedMessages) {
+    if (msg.type === 'user' && msg.message.content[0]?.type === 'tool_result') {
+      results[msg.message.content[0].tool_use_id] =
+        msg.message.content[0].is_error ?? false
+    }
+  }
+  return results
 }
 
 export function getSiblingToolUseIDs(
@@ -1121,26 +1118,38 @@ export function getSiblingToolUseIDs(
     return new Set()
   }
 
-  const unnormalizedMessage = messages.find(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' &&
-      _.message.content.some(_ => _.type === 'tool_use' && _.id === toolUseID),
-  )
-  if (!unnormalizedMessage) {
+  // perf: avoid array find/filter/flatMap chains to reduce GC overhead
+  let targetMessageID: string | undefined
+  for (const msg of messages) {
+    if (msg.type === 'assistant') {
+      for (const block of msg.message.content) {
+        if (block.type === 'tool_use' && block.id === toolUseID) {
+          targetMessageID = msg.message.id
+          break
+        }
+      }
+      if (targetMessageID) {
+        break
+      }
+    }
+  }
+
+  if (!targetMessageID) {
     return new Set()
   }
 
-  const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
+  const results = new Set<string>()
+  for (const msg of messages) {
+    if (msg.type === 'assistant' && msg.message.id === targetMessageID) {
+      for (const block of msg.message.content) {
+        if (block.type === 'tool_use') {
+          results.add(block.id)
+        }
+      }
+    }
+  }
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  return results
 }
 
 export type MessageLookups = {
@@ -1461,16 +1470,18 @@ export function hasUnresolvedHooksFromLookup(
 export function getToolUseIDs(
   normalizedMessages: NormalizedMessage[],
 ): Set<string> {
-  return new Set(
-    normalizedMessages
-      .filter(
-        (_): _ is NormalizedAssistantMessage<BetaToolUseBlock> =>
-          _.type === 'assistant' &&
-          Array.isArray(_.message.content) &&
-          _.message.content[0]?.type === 'tool_use',
-      )
-      .map(_ => _.message.content[0].id),
-  )
+  // perf: avoid array filter/map chains and intermediate arrays to reduce GC overhead
+  const ids = new Set<string>()
+  for (const msg of normalizedMessages) {
+    if (
+      msg.type === 'assistant' &&
+      Array.isArray(msg.message.content) &&
+      msg.message.content[0]?.type === 'tool_use'
+    ) {
+      ids.add(msg.message.content[0].id)
+    }
+  }
+  return ids
 }
 
 /**
