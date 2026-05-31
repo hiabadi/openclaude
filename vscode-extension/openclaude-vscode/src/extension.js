@@ -626,6 +626,7 @@ function renderControlCenterHtml(status, options = {}) {
       color: var(--oc-text-dim);
       cursor: pointer;
       white-space: nowrap;
+      transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
     }
     .summary-grid {
       display: grid;
@@ -740,6 +741,12 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .action-button.secondary:active:enabled,
+    .action-button.primary:active:enabled,
+    .refresh-button:active {
+      transform: translateY(0);
+      opacity: 0.8;
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
@@ -771,6 +778,13 @@ function renderControlCenterHtml(status, options = {}) {
       color: inherit;
       cursor: pointer;
       text-align: left;
+      transition: opacity 140ms ease;
+    }
+    .support-link:hover {
+      opacity: 0.8;
+    }
+    .support-link:active {
+      opacity: 0.6;
     }
     .support-link:first-of-type {
       border-top: 0;
