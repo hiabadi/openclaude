@@ -740,6 +740,12 @@ function renderControlCenterHtml(status, options = {}) {
       transform: translateY(-1px);
       background-color: rgba(240, 148, 100, 0.1);
     }
+    .action-button.secondary:active:enabled,
+    .action-button.primary:active:enabled,
+    .refresh-button:active {
+      transform: translateY(0);
+      background-color: rgba(240, 148, 100, 0.16);
+    }
     .action-button:disabled {
       cursor: not-allowed;
       opacity: 0.58;
@@ -771,6 +777,12 @@ function renderControlCenterHtml(status, options = {}) {
       color: inherit;
       cursor: pointer;
       text-align: left;
+    }
+    .support-link:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+    .support-link:active {
+      background-color: rgba(255, 255, 255, 0.08);
     }
     .support-link:first-of-type {
       border-top: 0;
@@ -1012,6 +1024,12 @@ class OpenClaudeControlCenterProvider {
       border-radius: 6px;
       padding: 8px 10px;
       cursor: pointer;
+    }
+    button:hover {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:active {
+      opacity: 0.8;
     }
   </style>
 </head>
