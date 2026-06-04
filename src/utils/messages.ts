@@ -1098,18 +1098,14 @@ export function hasUnresolvedHooks(
 export function getToolResultIDs(normalizedMessages: NormalizedMessage[]): {
   [toolUseID: string]: boolean
 } {
-  return Object.fromEntries(
-    normalizedMessages.flatMap(_ =>
-      _.type === 'user' && _.message.content[0]?.type === 'tool_result'
-        ? [
-            [
-              _.message.content[0].tool_use_id,
-              _.message.content[0].is_error ?? false,
-            ],
-          ]
-        : ([] as [string, boolean][]),
-    ),
-  )
+  const result: { [toolUseID: string]: boolean } = {}
+  for (const msg of normalizedMessages) {
+    if (msg.type === 'user' && msg.message.content[0]?.type === 'tool_result') {
+      result[msg.message.content[0].tool_use_id] =
+        msg.message.content[0].is_error ?? false
+    }
+  }
+  return result
 }
 
 export function getSiblingToolUseIDs(
@@ -1131,16 +1127,20 @@ export function getSiblingToolUseIDs(
   }
 
   const messageID = unnormalizedMessage.message.id
-  const siblingMessages = messages.filter(
-    (_): _ is AssistantMessage =>
-      _.type === 'assistant' && _.message.id === messageID,
-  )
+  const resultIDs = new Set<string>()
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // perf: single pass instead of filter + flatMap + filter + map
+  for (const msg of messages) {
+    if (msg.type === 'assistant' && msg.message.id === messageID) {
+      for (const block of msg.message.content) {
+        if (block.type === 'tool_use') {
+          resultIDs.add(block.id)
+        }
+      }
+    }
+  }
+
+  return resultIDs
 }
 
 export type MessageLookups = {
@@ -1461,16 +1461,18 @@ export function hasUnresolvedHooksFromLookup(
 export function getToolUseIDs(
   normalizedMessages: NormalizedMessage[],
 ): Set<string> {
-  return new Set(
-    normalizedMessages
-      .filter(
-        (_): _ is NormalizedAssistantMessage<BetaToolUseBlock> =>
-          _.type === 'assistant' &&
-          Array.isArray(_.message.content) &&
-          _.message.content[0]?.type === 'tool_use',
-      )
-      .map(_ => _.message.content[0].id),
-  )
+  const ids = new Set<string>()
+  // perf: avoid filter + map intermediate arrays
+  for (const msg of normalizedMessages) {
+    if (
+      msg.type === 'assistant' &&
+      Array.isArray(msg.message.content) &&
+      msg.message.content[0]?.type === 'tool_use'
+    ) {
+      ids.add(msg.message.content[0].id)
+    }
+  }
+  return ids
 }
 
 /**
