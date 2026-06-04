@@ -1,6 +1,5 @@
 import chalk from 'chalk'
-import { exec } from 'child_process'
-import { execa } from 'execa'
+import { execa, execaCommand } from 'execa'
 import { mkdir, stat } from 'fs/promises'
 import memoize from 'lodash-es/memoize.js'
 import { join } from 'path'
@@ -659,8 +658,10 @@ export function refreshAwsAuth(awsAuthRefresh: string): Promise<boolean> {
   authStatusManager.startAuthentication()
 
   return new Promise(resolve => {
-    const refreshProc = exec(awsAuthRefresh, {
+    // SECURITY: CWE-78 — Use execaCommand to safely parse user-provided command strings without spawning a shell
+    const refreshProc = execaCommand(awsAuthRefresh, {
       timeout: AWS_AUTH_REFRESH_TIMEOUT_MS,
+      reject: false,
     })
     refreshProc.stdout!.on('data', data => {
       const output = data.toString().trim()
@@ -927,8 +928,10 @@ export function refreshGcpAuth(gcpAuthRefresh: string): Promise<boolean> {
   authStatusManager.startAuthentication()
 
   return new Promise(resolve => {
-    const refreshProc = exec(gcpAuthRefresh, {
+    // SECURITY: CWE-78 — Use execaCommand to safely parse user-provided command strings without spawning a shell
+    const refreshProc = execaCommand(gcpAuthRefresh, {
       timeout: GCP_AUTH_REFRESH_TIMEOUT_MS,
+      reject: false,
     })
     refreshProc.stdout!.on('data', data => {
       const output = data.toString().trim()
