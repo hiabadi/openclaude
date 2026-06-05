@@ -127,6 +127,7 @@ OpenClaude supports multiple providers, but behavior is not identical across all
 - Tool quality depends heavily on the selected model
 - Smaller local models can struggle with long multi-step tool flows
 - Some providers impose lower output caps than the CLI defaults, and OpenClaude adapts where possible
+- If your backend is slow and you see timeout errors, export `API_TIMEOUT_MS=60000` (or higher) to override the default connection timeout
 
 For best results, use models with strong tool/function calling support.
 
