@@ -444,6 +444,14 @@ export function createAbortedCommand(
   })
 }
 
+/**
+ * Creates a ShellCommand instance that immediately resolves to a failed state.
+ * Used to represent commands that fail validation before spawning (e.g., deleted cwd).
+ *
+ * @example
+ * const cmd = createFailedCommand("cwd does not exist");
+ * // cmd.status === 'completed'
+ */
 export function createFailedCommand(preSpawnError: string): ShellCommand {
   const taskOutput = new TaskOutput(generateTaskId('local_bash'), null)
   return {
