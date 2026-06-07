@@ -164,6 +164,12 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
+| `FIRECRAWL_API_KEY` | No | Set your Firecrawl API key to enable Firecrawl-powered web search and fetching |
+| `CLAUDE_CODE_MAX_RETRIES` | No | Max number of API retries on failure (default: 10) |
+| `API_TIMEOUT_MS` | No | Custom timeout for API requests in milliseconds |
+| `MAX_THINKING_TOKENS` | No | Custom maximum thinking tokens override |
+| `MAX_MCP_OUTPUT_TOKENS` | No | Custom maximum output tokens limit for MCP tools |
+| `ENABLE_TOOL_SEARCH` | No | Enable optimistic tool capability search when Claude connects to the server |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
 
