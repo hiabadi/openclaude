@@ -12,6 +12,11 @@ function installCommonMocks(options?: {
   oauthToken?: string | null
   hasProfileScope?: boolean
   axiosReject?: boolean
+  apiProvider?: string
+  fastModeFlagEnabled?: boolean
+  isNonInteractive?: boolean
+  thirdPartyAuth?: boolean
+  kairosActive?: boolean
 }) {
   mock.module('axios', () => ({
     default: {
@@ -35,9 +40,9 @@ function installCommonMocks(options?: {
   }))
 
   mock.module('../bootstrap/state.js', () => ({
-    getIsNonInteractiveSession: () => false,
-    getKairosActive: () => false,
-    preferThirdPartyAuthentication: () => false,
+    getIsNonInteractiveSession: () => options?.isNonInteractive ?? false,
+    getKairosActive: () => options?.kairosActive ?? false,
+    preferThirdPartyAuthentication: () => options?.thirdPartyAuth ?? false,
   }))
 
   mock.module('../services/analytics/index.js', () => ({
@@ -80,7 +85,7 @@ function installCommonMocks(options?: {
   }))
 
   mock.module('./model/providers.js', () => ({
-    getAPIProvider: () => 'firstParty',
+    getAPIProvider: () => options?.apiProvider ?? 'firstParty',
   }))
 
   mock.module('./privacyLevel.js', () => ({
@@ -89,7 +94,10 @@ function installCommonMocks(options?: {
 
   mock.module('./settings/settings.js', () => ({
     getInitialSettings: () => ({ fastMode: true }),
-    getSettingsForSource: () => ({}),
+    getSettingsForSource: (source: string) => {
+      if (source === 'flagSettings') return { fastMode: options?.fastModeFlagEnabled ?? false };
+      return {};
+    },
     updateSettingsForSource: () => {},
   }))
 
@@ -158,5 +166,47 @@ describe('fastMode ant-only fallback cleanup', () => {
     expect(getFastModeUnavailableReason()).toBe(
       'Fast mode unavailable due to network connectivity issues',
     )
+  })
+})
+
+describe('getFastModeUnavailableReason edge cases', () => {
+  test('returns "Fast mode is not available on third-party providers" when getAPIProvider() !== "firstParty"', async () => {
+    installCommonMocks({ apiProvider: 'openai' })
+    const { getFastModeUnavailableReason } = await importFreshFastModeModule()
+
+    expect(getFastModeUnavailableReason()).toBe('Fast mode is not available on third-party providers')
+  })
+
+  test('returns "Fast mode is not available" when fast mode is disabled via env var', async () => {
+    process.env.CLAUDE_CODE_DISABLE_FAST_MODE = '1'
+    installCommonMocks()
+    const { getFastModeUnavailableReason } = await importFreshFastModeModule()
+
+    expect(getFastModeUnavailableReason()).toBe('Fast mode is not available')
+    delete process.env.CLAUDE_CODE_DISABLE_FAST_MODE
+  })
+
+  test('returns "Fast mode is not available in the Agent SDK" for non-interactive third-party sessions without flag', async () => {
+    installCommonMocks({
+      isNonInteractive: true,
+      thirdPartyAuth: true,
+      kairosActive: false,
+      fastModeFlagEnabled: false
+    })
+    const { getFastModeUnavailableReason } = await importFreshFastModeModule()
+
+    expect(getFastModeUnavailableReason()).toBe('Fast mode is not available in the Agent SDK')
+  })
+
+  test('returns null when fast mode is fully available', async () => {
+    installCommonMocks({
+      isNonInteractive: true,
+      thirdPartyAuth: true,
+      kairosActive: false,
+      fastModeFlagEnabled: true
+    })
+    const { getFastModeUnavailableReason } = await importFreshFastModeModule()
+
+    expect(getFastModeUnavailableReason()).toBe(null)
   })
 })
