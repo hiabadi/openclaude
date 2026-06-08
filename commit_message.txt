@@ -1,0 +1,19 @@
+📝 Scribe: update docstring for escapeRegExp in stringUtils.ts
+
+## 💡 What
+Updated the docstring for `escapeRegExp` in `src/utils/stringUtils.ts` to use an imperative voice and include a runnable `@example` block.
+
+## 🎯 Why
+This documentation improvement benefits developers using the `escapeRegExp` utility by clearly defining its input/output mapping with an example, and following Scribe's strict documentation principles around imperative voice and exact runnability.
+
+## 🔍 Accuracy check
+- [x] Every claim verified against current code
+- [x] Every example runs as written
+- [x] Every link resolves
+- [x] Type signatures match TypeScript / Python typing source of truth
+
+## 📚 Scope
+`src/utils/stringUtils.ts`: Modified the JSDoc above `escapeRegExp`.
+
+## 🔁 Follow-ups
+None

@@ -3,8 +3,12 @@
  */
 
 /**
- * Escapes special regex characters in a string so it can be used as a literal
+ * Escape special regex characters in a string so it can be used as a literal
  * pattern in a RegExp constructor.
+ *
+ * @example
+ * const escaped = escapeRegExp('Hello. [World]?');
+ * // escaped === 'Hello\\. \\\[World\\]\\?'
  */
 export function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
