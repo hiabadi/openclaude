@@ -69,7 +69,15 @@ export OPENAI_BASE_URL=https://api.deepseek.com/v1
 export OPENAI_MODEL=deepseek-chat
 ```
 
-### Google Gemini via OpenRouter
+### Google Gemini
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key-here
+export GEMINI_MODEL=gemini-2.0-flash
+```
+
+For users preferring OpenRouter:
 
 ```bash
 export CLAUDE_CODE_USE_OPENAI=1
