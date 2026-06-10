@@ -619,6 +619,7 @@ function renderControlCenterHtml(status, options = {}) {
       color: var(--oc-text);
     }
     .refresh-button {
+      transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
       border: 1px solid rgba(240, 148, 100, 0.28);
       border-radius: 999px;
       padding: 8px 12px;
@@ -761,6 +762,7 @@ function renderControlCenterHtml(status, options = {}) {
       background: rgba(255, 255, 255, 0.015);
     }
     .support-link {
+      transition: border-color 140ms ease, background 140ms ease;
       width: 100%;
       display: grid;
       gap: 4px;
@@ -775,6 +777,12 @@ function renderControlCenterHtml(status, options = {}) {
     .support-link:first-of-type {
       border-top: 0;
       padding-top: 0;
+    }
+    .support-link:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .support-link:hover .support-link-label {
+      color: var(--oc-accent-bright);
     }
     .tone-positive .rail-value,
     .tone-positive .detail-summary {
@@ -798,6 +806,12 @@ function renderControlCenterHtml(status, options = {}) {
       outline: 2px solid var(--oc-focus);
       outline-offset: 2px;
       box-shadow: 0 0 0 4px rgba(255, 211, 161, 0.16);
+    }
+    .action-button:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(1px);
+      opacity: 0.85;
     }
     code {
       padding: 1px 6px;
