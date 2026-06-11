@@ -251,9 +251,9 @@ If no profile exists yet, `dev:profile` uses the same goal-aware defaults when p
 
 Use `--provider ollama` when you want a local-only path. Auto mode falls back to OpenAI when no viable local chat model is installed.
 
-Use `--provider atomic-chat` when you want Atomic Chat as the local Apple Silicon provider.
+Use `bun run profile:init -- --provider atomic-chat` when you want Atomic Chat as the local Apple Silicon provider.
 
-Use `profile:codex` or `--provider codex` when you want the ChatGPT Codex backend.
+Use `bun run profile:codex` when you want the ChatGPT Codex backend.
 
 `dev:openai`, `dev:ollama`, `dev:atomic-chat`, and `dev:codex` run `doctor:runtime` first and only launch the app if checks pass.
 
