@@ -776,6 +776,12 @@ function renderControlCenterHtml(status, options = {}) {
       border-top: 0;
       padding-top: 0;
     }
+    .support-link:hover {
+      background: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.05));
+    }
+    .support-link:active {
+      transform: translateY(1px);
+    }
     .tone-positive .rail-value,
     .tone-positive .detail-summary {
       color: var(--oc-positive);
@@ -795,7 +801,7 @@ function renderControlCenterHtml(status, options = {}) {
     .action-button:focus-visible,
     .support-link:focus-visible,
     .refresh-button:focus-visible {
-      outline: 2px solid var(--oc-focus);
+      outline: 2px solid var(--vscode-focusBorder, var(--oc-focus));
       outline-offset: 2px;
       box-shadow: 0 0 0 4px rgba(255, 211, 161, 0.16);
     }
@@ -1012,6 +1018,16 @@ class OpenClaudeControlCenterProvider {
       border-radius: 6px;
       padding: 8px 10px;
       cursor: pointer;
+    }
+    button:hover {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button:focus-visible {
+      outline: 1px solid var(--vscode-focusBorder);
+      outline-offset: 2px;
     }
   </style>
 </head>
