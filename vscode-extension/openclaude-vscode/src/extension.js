@@ -487,7 +487,6 @@ function renderControlCenterHtml(status, options = {}) {
       --oc-positive: #e8b86b;
       --oc-warning: #f3c969;
       --oc-critical: #ff8a6c;
-      --oc-focus: #ffd3a1;
     }
     * {
       box-sizing: border-box;
@@ -735,10 +734,17 @@ function renderControlCenterHtml(status, options = {}) {
     }
     .action-button.secondary:hover:enabled,
     .action-button.primary:hover:enabled,
-    .refresh-button:hover {
-      border-color: rgba(240, 148, 100, 0.48);
+    .refresh-button:hover,
+    .support-link:hover {
       transform: translateY(-1px);
-      background-color: rgba(240, 148, 100, 0.1);
+      background-color: var(--vscode-button-hoverBackground);
+    }
+    .action-button.secondary:active:enabled,
+    .action-button.primary:active:enabled,
+    .refresh-button:active,
+    .support-link:active {
+      transform: translateY(0);
+      opacity: 0.8;
     }
     .action-button:disabled {
       cursor: not-allowed;
@@ -795,9 +801,8 @@ function renderControlCenterHtml(status, options = {}) {
     .action-button:focus-visible,
     .support-link:focus-visible,
     .refresh-button:focus-visible {
-      outline: 2px solid var(--oc-focus);
+      outline: 1px solid var(--vscode-focusBorder);
       outline-offset: 2px;
-      box-shadow: 0 0 0 4px rgba(255, 211, 161, 0.16);
     }
     code {
       padding: 1px 6px;
@@ -1012,6 +1017,16 @@ class OpenClaudeControlCenterProvider {
       border-radius: 6px;
       padding: 8px 10px;
       cursor: pointer;
+    }
+    button:hover:enabled {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:active:enabled {
+      opacity: 0.8;
+    }
+    button:focus-visible {
+      outline: 1px solid var(--vscode-focusBorder);
+      outline-offset: 2px;
     }
   </style>
 </head>
