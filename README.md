@@ -119,6 +119,14 @@ Advanced and source-build guides:
 - **Provider profiles**: Guided setup plus saved `.openclaude-profile.json` support
 - **Local and remote model backends**: Cloud APIs, local servers, and Apple Silicon local inference
 
+## Git Integration
+
+By default, OpenClaude appends a `Co-authored-by` trailer to the commit messages it generates. To disable this behavior, set the following environment variable:
+
+```bash
+export OPENCLAUDE_DISABLE_CO_AUTHORED_BY=1
+```
+
 ## Provider Notes
 
 OpenClaude supports multiple providers, but behavior is not identical across all of them.
