@@ -164,6 +164,9 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
+| `OPENCLAUDE_ENABLE_EXTENDED_KEYS` | No | Enable extended key reporting (Kitty keyboard protocol) for terminals like iTerm2, WezTerm, and Ghostty |
+| `OPENCLAUDE_USE_READABLE_STDIN` | No | Use readable stdin mode instead of raw data mode for ink terminal input |
+| `OPENCLAUDE_DISABLE_EARLY_INPUT` | No | Disable capturing terminal input during CLI startup |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
 
