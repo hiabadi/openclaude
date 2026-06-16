@@ -1136,11 +1136,17 @@ export function getSiblingToolUseIDs(
       _.type === 'assistant' && _.message.id === messageID,
   )
 
-  return new Set(
-    siblingMessages.flatMap(_ =>
-      _.message.content.filter(_ => _.type === 'tool_use').map(_ => _.id),
-    ),
-  )
+  // perf: avoid intermediate array allocations in flatMap/filter/map
+  const toolUseIDs: string[] = []
+  for (const sibling of siblingMessages) {
+    for (const block of sibling.message.content) {
+      if (block.type === 'tool_use') {
+        toolUseIDs.push(block.id)
+      }
+    }
+  }
+
+  return new Set(toolUseIDs)
 }
 
 export type MessageLookups = {
@@ -1896,7 +1902,13 @@ function sanitizeErrorToolResultContent(
       if (!Array.isArray(trContent)) return b
       if (trContent.every(c => c.type === 'text')) return b
       changed = true
-      const texts = trContent.filter(c => c.type === 'text').map(c => c.text)
+      // perf: single pass avoids intermediate arrays
+      const texts: string[] = []
+      for (const c of trContent) {
+        if (c.type === 'text') {
+          texts.push(c.text)
+        }
+      }
       const textOnly: TextBlockParam[] =
         texts.length > 0 ? [{ type: 'text', text: texts.join('\n\n') }] : []
       return { ...b, content: textOnly }
