@@ -83,11 +83,11 @@ OpenRouter model availability changes over time. If a model stops working, try a
 ### Ollama
 
 ```bash
-ollama pull llama3.3:70b
+ollama pull llama3.2
 
 export CLAUDE_CODE_USE_OPENAI=1
 export OPENAI_BASE_URL=http://localhost:11434/v1
-export OPENAI_MODEL=llama3.3:70b
+export OPENAI_MODEL=llama3.2
 ```
 
 ### Atomic Chat (local, Apple Silicon)
@@ -158,7 +158,7 @@ export OPENAI_MODEL=gpt-4o
 |----------|----------|-------------|
 | `CLAUDE_CODE_USE_OPENAI` | Yes | Set to `1` to enable the OpenAI provider |
 | `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
-| `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
+| `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.2` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
 | `CODEX_API_KEY` | Codex only | Codex or ChatGPT access token override |
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
@@ -218,7 +218,7 @@ bun run profile:codex
 bun run profile:init -- --provider openai --api-key sk-...
 
 # ollama bootstrap with custom model
-bun run profile:init -- --provider ollama --model llama3.1:8b
+bun run profile:init -- --provider ollama --model llama3.2
 
 # ollama bootstrap with intelligent model auto-selection
 bun run profile:init -- --provider ollama --goal coding
@@ -238,7 +238,7 @@ bun run dev:codex
 # OpenAI profile (requires OPENAI_API_KEY in your shell)
 bun run dev:openai
 
-# Ollama profile (defaults: localhost:11434, llama3.1:8b)
+# Ollama profile (defaults: localhost:11434, llama3.2)
 bun run dev:ollama
 
 # Atomic Chat profile (Apple Silicon local LLMs at 127.0.0.1:1337)

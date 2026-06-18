@@ -55,11 +55,11 @@ Install Ollama first from:
 Then run:
 
 ```bash
-ollama pull llama3.1:8b
+ollama pull llama3.2
 
 export CLAUDE_CODE_USE_OPENAI=1
 export OPENAI_BASE_URL=http://localhost:11434/v1
-export OPENAI_MODEL=llama3.1:8b
+export OPENAI_MODEL=llama3.2
 
 openclaude
 ```
