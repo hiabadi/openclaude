@@ -746,15 +746,21 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
   // This flag is set to true once we encounter a message with multiple content blocks,
   // and remains true for all subsequent messages in the normalization process.
   let isNewChain = false
-  return messages.flatMap(message => {
+  // perf: replace flatMap/map with single-pass loop to eliminate GC pressure on large transcripts
+  const result: NormalizedMessage[] = []
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i]
     switch (message.type) {
       case 'assistant': {
-        isNewChain = isNewChain || message.message.content.length > 1
-        return message.message.content.map((_, index) => {
+        const content = message.message.content
+        const len = content.length
+        if (!isNewChain && len > 1) isNewChain = true
+        for (let index = 0; index < len; index++) {
+          const _ = content[index]
           const uuid = isNewChain
             ? deriveUUID(message.uuid, index)
             : message.uuid
-          return {
+          result.push({
             type: 'assistant' as const,
             timestamp: message.timestamp,
             message: {
@@ -769,32 +775,34 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
             error: message.error,
             isApiErrorMessage: message.isApiErrorMessage,
             advisorModel: message.advisorModel,
-          } as NormalizedAssistantMessage
-        })
+          } as NormalizedAssistantMessage)
+        }
+        break
       }
       case 'attachment':
-        return [message]
       case 'progress':
-        return [message]
       case 'system':
-        return [message]
+        result.push(message)
+        break
       case 'user': {
-        if (typeof message.message.content === 'string') {
+        const content = message.message.content
+        if (typeof content === 'string') {
           const uuid = isNewChain ? deriveUUID(message.uuid, 0) : message.uuid
-          return [
-            {
-              ...message,
-              uuid,
-              message: {
-                ...message.message,
-                content: [{ type: 'text', text: message.message.content }],
-              },
-            } as NormalizedMessage,
-          ]
+          result.push({
+            ...message,
+            uuid,
+            message: {
+              ...message.message,
+              content: [{ type: 'text', text: content }],
+            },
+          } as NormalizedMessage)
+          break
         }
-        isNewChain = isNewChain || message.message.content.length > 1
+        const len = content.length
+        if (!isNewChain && len > 1) isNewChain = true
         let imageIndex = 0
-        return message.message.content.map((_, index) => {
+        for (let index = 0; index < len; index++) {
+          const _ = content[index]
           const isImage = _.type === 'image'
           // For image content blocks, extract just the ID for this image
           const imageId =
@@ -802,7 +810,7 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
               ? message.imagePasteIds[imageIndex]
               : undefined
           if (isImage) imageIndex++
-          return {
+          result.push({
             ...createUserMessage({
               content: [_],
               toolUseResult: message.toolUseResult,
@@ -815,11 +823,13 @@ export function normalizeMessages(messages: Message[]): NormalizedMessage[] {
               origin: message.origin,
             }),
             uuid: isNewChain ? deriveUUID(message.uuid, index) : message.uuid,
-          } as NormalizedMessage
-        })
+          } as NormalizedMessage)
+        }
+        break
       }
     }
-  })
+  }
+  return result
 }
 
 type ToolUseRequestMessage = NormalizedAssistantMessage & {
