@@ -46,7 +46,17 @@ export OPENAI_MODEL=deepseek-chat
 openclaude
 ```
 
-### Option C: Ollama
+### Option C: Google Gemini
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key-here
+export GEMINI_MODEL=gemini-2.0-flash
+
+openclaude
+```
+
+### Option D: Ollama
 
 Install Ollama first from:
 
@@ -66,7 +76,7 @@ openclaude
 
 No API key is needed for Ollama local models.
 
-### Option D: LM Studio
+### Option E: LM Studio
 
 Install LM Studio first from:
 

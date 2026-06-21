@@ -69,16 +69,15 @@ export OPENAI_BASE_URL=https://api.deepseek.com/v1
 export OPENAI_MODEL=deepseek-chat
 ```
 
-### Google Gemini via OpenRouter
+### Google Gemini
 
 ```bash
-export CLAUDE_CODE_USE_OPENAI=1
-export OPENAI_API_KEY=sk-or-...
-export OPENAI_BASE_URL=https://openrouter.ai/api/v1
-export OPENAI_MODEL=google/gemini-2.0-flash-001
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key-here
+export GEMINI_MODEL=gemini-2.0-flash
 ```
 
-OpenRouter model availability changes over time. If a model stops working, try another current OpenRouter model before assuming the integration is broken.
+OpenClaude has native support for Google Gemini via `CLAUDE_CODE_USE_GEMINI=1`. It supports API keys, access tokens, and Google Application Default Credentials (`adc`). See `.env.example` for details.
 
 ### Ollama
 
@@ -160,6 +159,9 @@ export OPENAI_MODEL=gpt-4o
 | `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
 | `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
+| `CLAUDE_CODE_USE_GEMINI` | Yes | Set to `1` to enable the Gemini provider |
+| `GEMINI_API_KEY` | Yes* | Your Gemini API key (`*` not needed if using `GEMINI_ACCESS_TOKEN` or `adc` mode) |
+| `GEMINI_MODEL` | No | Model name, defaulting to `gemini-2.0-flash-lite` or similar based on operation |
 | `CODEX_API_KEY` | Codex only | Codex or ChatGPT access token override |
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |

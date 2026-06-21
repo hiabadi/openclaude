@@ -46,7 +46,17 @@ $env:OPENAI_MODEL="deepseek-chat"
 openclaude
 ```
 
-### Option C: Ollama
+### Option C: Google Gemini
+
+```powershell
+$env:CLAUDE_CODE_USE_GEMINI="1"
+$env:GEMINI_API_KEY="your-gemini-key-here"
+$env:GEMINI_MODEL="gemini-2.0-flash"
+
+openclaude
+```
+
+### Option D: Ollama
 
 Install Ollama first from:
 
@@ -66,7 +76,7 @@ openclaude
 
 No API key is needed for Ollama local models.
 
-### Option D: LM Studio
+### Option E: LM Studio
 
 Install LM Studio first from:
 
