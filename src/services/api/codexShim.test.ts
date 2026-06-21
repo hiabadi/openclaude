@@ -278,6 +278,22 @@ describe('Codex request translation', () => {
     ])
   })
 
+
+  test.skip('TODO(#242): coalesces consecutive same-role text messages in codex shim', () => {
+    const items = convertAnthropicMessagesToResponsesInput([
+      { role: 'user', content: [{ type: 'text', text: 'msg1' }] },
+      { role: 'user', content: [{ type: 'text', text: 'msg2' }] },
+    ])
+
+    expect(items).toEqual([
+      {
+        type: 'message',
+        role: 'user',
+        content: [{ type: 'input_text', text: 'msg1\n\nmsg2' }],
+      },
+    ])
+  })
+
   test('converts assistant tool use and user tool result into Responses items', () => {
     const items = convertAnthropicMessagesToResponsesInput([
       {
