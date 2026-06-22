@@ -1,9 +1,11 @@
+import { execFileSync } from 'child_process'
 import memoize from 'lodash-es/memoize.js'
 import * as path from 'path'
 import * as pathWin32 from 'path/win32'
 import { getCwd } from './cwd.js'
 import { logForDebugging } from './debug.js'
 import { execSync_DEPRECATED } from './execSyncWrapper.js'
+import { getFsImplementation } from './fsOperations.js'
 import { memoizeWithLRU } from './memoize.js'
 import { getPlatform } from './platform.js'
 
@@ -13,12 +15,8 @@ import { getPlatform } from './platform.js'
  * @returns true if the path exists, false otherwise
  */
 function checkPathExists(path: string): boolean {
-  try {
-    execSync_DEPRECATED(`dir "${path}"`, { stdio: 'pipe' })
-    return true
-  } catch {
-    return false
-  }
+  // SECURITY: CWE-78 — Replaced execSync_DEPRECATED('dir') with native existsSync to prevent command injection
+  return getFsImplementation().existsSync(path)
 }
 
 /**
@@ -46,7 +44,8 @@ function findExecutable(executable: string): string | null {
 
   // Fall back to where.exe
   try {
-    const result = execSync_DEPRECATED(`where.exe ${executable}`, {
+    // SECURITY: CWE-78 — Use execFileSync instead of execSync_DEPRECATED to prevent shell execution
+    const result = execFileSync('where.exe', [executable], {
       stdio: 'pipe',
       encoding: 'utf8',
     }).trim()
