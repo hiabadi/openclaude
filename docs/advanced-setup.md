@@ -152,6 +152,34 @@ export OPENAI_BASE_URL=https://your-resource.openai.azure.com/openai/deployments
 export OPENAI_MODEL=gpt-4o
 ```
 
+### GitHub Models
+
+```bash
+export CLAUDE_CODE_USE_GITHUB=1
+export GITHUB_TOKEN=ghp_your-token-here
+```
+
+### AWS Bedrock
+
+You may also need AWS CLI credentials configured (run: `aws configure`) or have `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` set in your environment.
+
+```bash
+export CLAUDE_CODE_USE_BEDROCK=1
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
+export AWS_BEARER_TOKEN_BEDROCK=your-bearer-token-here
+export ANTHROPIC_BEDROCK_BASE_URL=https://bedrock-runtime.us-east-1.amazonaws.com
+```
+
+### Google Vertex AI
+
+```bash
+export CLAUDE_CODE_USE_VERTEX=1
+export ANTHROPIC_VERTEX_PROJECT_ID=your-gcp-project-id
+export CLOUD_ML_REGION=us-east5
+export GOOGLE_CLOUD_PROJECT=your-gcp-project-id
+```
+
 ## Environment Variables
 
 | Variable | Required | Description |
