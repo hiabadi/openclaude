@@ -13,6 +13,8 @@ const originalEnv = {
 }
 
 afterEach(() => {
+  delete process.env.ANTHROPIC_BASE_URL
+  delete process.env.USER_TYPE
   process.env.CLAUDE_CODE_USE_GEMINI = originalEnv.CLAUDE_CODE_USE_GEMINI
   process.env.CLAUDE_CODE_USE_GITHUB = originalEnv.CLAUDE_CODE_USE_GITHUB
   process.env.CLAUDE_CODE_USE_OPENAI = originalEnv.CLAUDE_CODE_USE_OPENAI
@@ -79,28 +81,108 @@ test('GEMINI takes precedence over GitHub when both are set', async () => {
   expect(getAPIProvider()).toBe('gemini')
 })
 
-test('explicit local openai-compatible base URLs stay on the openai provider', () => {
+test('explicit local openai-compatible base URLs stay on the openai provider', async () => {
   clearProviderEnv()
   process.env.CLAUDE_CODE_USE_OPENAI = '1'
   process.env.OPENAI_BASE_URL = 'http://127.0.0.1:8080/v1'
   process.env.OPENAI_MODEL = 'gpt-5.4'
 
+  const { getAPIProvider } = await importFreshProvidersModule()
   expect(getAPIProvider()).toBe('openai')
 })
 
-test('codex aliases still resolve to the codex provider without a non-codex base URL', () => {
+test('codex aliases still resolve to the codex provider without a non-codex base URL', async () => {
   clearProviderEnv()
   process.env.CLAUDE_CODE_USE_OPENAI = '1'
   process.env.OPENAI_MODEL = 'codexplan'
 
+  const { getAPIProvider } = await importFreshProvidersModule()
   expect(getAPIProvider()).toBe('codex')
 })
 
-test('official OpenAI base URLs now keep provider detection on openai for aliases', () => {
+test('official OpenAI base URLs now keep provider detection on openai for aliases', async () => {
   clearProviderEnv()
   process.env.CLAUDE_CODE_USE_OPENAI = '1'
   process.env.OPENAI_BASE_URL = 'https://api.openai.com/v1'
   process.env.OPENAI_MODEL = 'gpt-5.4'
 
+  const { getAPIProvider } = await importFreshProvidersModule()
   expect(getAPIProvider()).toBe('openai')
+})
+
+test('isFirstPartyAnthropicBaseUrl returns true for default', async () => {
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(true)
+})
+
+test('isFirstPartyAnthropicBaseUrl returns true for api.anthropic.com', async () => {
+  process.env.ANTHROPIC_BASE_URL = 'https://api.anthropic.com/v1'
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(true)
+})
+
+test('isFirstPartyAnthropicBaseUrl returns false for other urls', async () => {
+  process.env.ANTHROPIC_BASE_URL = 'https://other.com'
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(false)
+})
+
+test('isFirstPartyAnthropicBaseUrl returns false for invalid urls', async () => {
+  process.env.ANTHROPIC_BASE_URL = 'invalid-url'
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(false)
+})
+
+test('isFirstPartyAnthropicBaseUrl returns true for api-staging.anthropic.com for ant users', async () => {
+  process.env.ANTHROPIC_BASE_URL = 'https://api-staging.anthropic.com/v1'
+  process.env.USER_TYPE = 'ant'
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(true)
+})
+
+test('isFirstPartyAnthropicBaseUrl returns false for api-staging.anthropic.com for non-ant users', async () => {
+  process.env.ANTHROPIC_BASE_URL = 'https://api-staging.anthropic.com/v1'
+  process.env.USER_TYPE = 'not-ant'
+  const { isFirstPartyAnthropicBaseUrl } = await importFreshProvidersModule()
+  expect(isFirstPartyAnthropicBaseUrl()).toBe(false)
+})
+
+test('getAPIProviderForStatsig returns statsig provider', async () => {
+  const { getAPIProviderForStatsig } = await importFreshProvidersModule()
+  expect(getAPIProviderForStatsig()).toBe('firstParty')
+})
+
+test('isCodexModel returns false if shouldUseCodexTransport is false', async () => {
+  clearProviderEnv()
+  process.env.CLAUDE_CODE_USE_OPENAI = '1'
+  process.env.OPENAI_MODEL = 'some-model'
+  const { getAPIProvider } = await importFreshProvidersModule()
+  expect(getAPIProvider()).toBe('openai')
+})
+
+test('isCodexModel uses OPENAI_API_BASE if OPENAI_BASE_URL is not set', async () => {
+  clearProviderEnv()
+  process.env.CLAUDE_CODE_USE_OPENAI = '1'
+  process.env.OPENAI_MODEL = 'codexplan'
+  process.env.OPENAI_API_BASE = 'https://api.openai.com/v1'
+  const { getAPIProvider } = await importFreshProvidersModule()
+  expect(getAPIProvider()).toBe('openai')
+})
+
+test('isCodexModel returns false if model is not set', async () => {
+  clearProviderEnv()
+  process.env.CLAUDE_CODE_USE_OPENAI = '1'
+  delete process.env.OPENAI_MODEL
+  const { getAPIProvider } = await importFreshProvidersModule()
+  expect(getAPIProvider()).toBe('openai')
+})
+
+test('isCodexModel returns true if OPENAI_BASE_URL is not set but model is codexplan', async () => {
+  clearProviderEnv()
+  process.env.CLAUDE_CODE_USE_OPENAI = '1'
+  process.env.OPENAI_MODEL = 'codexplan'
+  delete process.env.OPENAI_BASE_URL
+  delete process.env.OPENAI_API_BASE
+  const { getAPIProvider } = await importFreshProvidersModule()
+  expect(getAPIProvider()).toBe('codex')
 })
