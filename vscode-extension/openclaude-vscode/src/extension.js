@@ -1013,10 +1013,18 @@ class OpenClaudeControlCenterProvider {
       padding: 8px 10px;
       cursor: pointer;
     }
+    button:hover,
+    button:active {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:focus-visible {
+      outline: 1px solid var(--vscode-focusBorder);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
-  <div class="panel">
+  <div class="panel" role="alert">
     <div class="title">Control Center Error</div>
     <div class="message">${escapeHtml(message)}</div>
     <button id="refresh">Refresh</button>
