@@ -164,6 +164,12 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
+| `API_TIMEOUT_MS` | No | Custom timeout for API requests in milliseconds (defaults to 600000) |
+| `CLAUDE_CODE_MAX_RETRIES` | No | Max number of API retries on failure |
+| `CLAUDE_CODE_UNATTENDED_RETRY` | No | Enable persistent retry mode for unattended sessions |
+| `CLAUDE_DEBUG` | No | Set to truthy value to enable debug logging |
+| `FIRECRAWL_API_KEY` | No | API key for Firecrawl to power web search and fetch |
+| `OPENCLAUDE_ENABLE_EXTENDED_KEYS` | No | Set to 1 to enable extended key reporting (Kitty keyboard protocol) |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
 
