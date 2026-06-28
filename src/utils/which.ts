@@ -1,5 +1,5 @@
+import { execFileSync } from 'child_process'
 import { execa } from 'execa'
-import { execSync_DEPRECATED } from './execSyncWrapper.js'
 
 async function whichNodeAsync(command: string): Promise<string | null> {
   if (process.platform === 'win32') {
@@ -33,7 +33,8 @@ async function whichNodeAsync(command: string): Promise<string | null> {
 function whichNodeSync(command: string): string | null {
   if (process.platform === 'win32') {
     try {
-      const result = execSync_DEPRECATED(`where.exe ${command}`, {
+      // SECURITY: CWE-78 - Use execFileSync with arguments array instead of shell execution to prevent command injection
+      const result = execFileSync('where.exe', [command], {
         encoding: 'utf-8',
         stdio: ['ignore', 'pipe', 'ignore'],
       })
@@ -45,7 +46,8 @@ function whichNodeSync(command: string): string | null {
   }
 
   try {
-    const result = execSync_DEPRECATED(`which ${command}`, {
+    // SECURITY: CWE-78 - Use execFileSync with arguments array instead of shell execution to prevent command injection
+    const result = execFileSync('which', [command], {
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
     })
