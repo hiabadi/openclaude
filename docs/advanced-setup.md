@@ -156,16 +156,21 @@ export OPENAI_MODEL=gpt-4o
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `CLAUDE_CODE_USE_OPENAI` | Yes | Set to `1` to enable the OpenAI provider |
-| `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
-| `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
+| `ANTHROPIC_API_KEY` | Anthropic only | Your Anthropic API key |
+| `CLAUDE_CODE_USE_OPENAI` | OpenAI only | Set to `1` to enable the OpenAI provider |
+| `OPENAI_API_KEY` | OpenAI only* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
+| `OPENAI_MODEL` | OpenAI only | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
+| `CLAUDE_CODE_USE_GEMINI` | Gemini only | Set to `1` to enable the Gemini provider |
+| `GEMINI_API_KEY` | Gemini only | Your Gemini API key |
+| `GEMINI_MODEL` | Gemini only | Model name such as `gemini-2.0-flash` |
+| `FIRECRAWL_API_KEY` | No | Firecrawl API key for WebSearch and WebFetch tools |
 | `CODEX_API_KEY` | Codex only | Codex or ChatGPT access token override |
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
 
-You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
+You can also use `ANTHROPIC_MODEL` to override the model name.
 
 ## Runtime Hardening
 
