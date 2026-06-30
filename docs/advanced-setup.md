@@ -69,6 +69,42 @@ export OPENAI_BASE_URL=https://api.deepseek.com/v1
 export OPENAI_MODEL=deepseek-chat
 ```
 
+### Google Gemini
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key-here
+export GEMINI_MODEL=gemini-2.0-flash
+```
+
+### GitHub Models
+
+```bash
+export CLAUDE_CODE_USE_GITHUB=1
+export GITHUB_TOKEN=ghp_your-token-here
+```
+
+### AWS Bedrock
+
+You may also need AWS CLI credentials configured (`aws configure`) or have `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` set.
+
+```bash
+export CLAUDE_CODE_USE_BEDROCK=1
+export AWS_REGION=us-east-1
+export AWS_DEFAULT_REGION=us-east-1
+export AWS_BEARER_TOKEN_BEDROCK=your-bearer-token-here
+export ANTHROPIC_BEDROCK_BASE_URL=https://bedrock-runtime.us-east-1.amazonaws.com
+```
+
+### Google Vertex AI
+
+```bash
+export CLAUDE_CODE_USE_VERTEX=1
+export ANTHROPIC_VERTEX_PROJECT_ID=your-gcp-project-id
+export CLOUD_ML_REGION=us-east5
+export GOOGLE_CLOUD_PROJECT=your-gcp-project-id
+```
+
 ### Google Gemini via OpenRouter
 
 ```bash
@@ -157,6 +193,10 @@ export OPENAI_MODEL=gpt-4o
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `CLAUDE_CODE_USE_OPENAI` | Yes | Set to `1` to enable the OpenAI provider |
+| `CLAUDE_CODE_USE_GEMINI` | No | Set to `1` to enable the Gemini provider |
+| `CLAUDE_CODE_USE_GITHUB` | No | Set to `1` to enable the GitHub Models provider |
+| `CLAUDE_CODE_USE_BEDROCK` | No | Set to `1` to enable the AWS Bedrock provider |
+| `CLAUDE_CODE_USE_VERTEX` | No | Set to `1` to enable the Google Vertex AI provider |
 | `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
 | `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
