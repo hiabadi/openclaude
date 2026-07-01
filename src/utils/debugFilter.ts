@@ -86,7 +86,8 @@ export function extractDebugCategories(message: string): string[] {
 
   // Pattern 4: Check for additional categories in the message
   // e.g., "[internal-only] 1P event: tengu_timer" should match both "internal-only" and "1p"
-  if (message.toLowerCase().includes('1p event:')) {
+  // perf: avoid O(N) allocations with case-insensitive regex
+  if (/1p event:/i.test(message)) {
     categories.push('1p')
   }
 
