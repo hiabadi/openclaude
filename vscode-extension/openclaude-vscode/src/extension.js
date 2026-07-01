@@ -1013,6 +1013,16 @@ class OpenClaudeControlCenterProvider {
       padding: 8px 10px;
       cursor: pointer;
     }
+    button:hover {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:active {
+      background: var(--vscode-button-hoverBackground);
+    }
+    button:focus-visible {
+      outline: 1px solid var(--vscode-focusBorder);
+      outline-offset: 2px;
+    }
   </style>
 </head>
 <body>
