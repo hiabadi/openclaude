@@ -152,6 +152,13 @@ export OPENAI_BASE_URL=https://your-resource.openai.azure.com/openai/deployments
 export OPENAI_MODEL=gpt-4o
 ```
 
+### Microsoft Foundry
+
+```bash
+export CLAUDE_CODE_USE_FOUNDRY=1
+export ANTHROPIC_FOUNDRY_API_KEY=your-api-key
+```
+
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -164,6 +171,8 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
+| `CLAUDE_CODE_USE_FOUNDRY` | No | Set to 1 to enable Microsoft Foundry |
+| `ANTHROPIC_FOUNDRY_API_KEY` | Yes* | Your Foundry API Key (*optional if using Azure AD via CLAUDE_CODE_SKIP_FOUNDRY_AUTH) |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
 
