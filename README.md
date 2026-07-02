@@ -108,7 +108,8 @@ Advanced and source-build guides:
 | Codex | `/provider` | Uses existing Codex credentials when available |
 | Ollama | `/provider` or env vars | Local inference with no API key |
 | Atomic Chat | advanced setup | Local Apple Silicon backend |
-| Bedrock / Vertex / Foundry | env vars | Additional provider integrations for supported environments |
+| Bedrock / Vertex | env vars | Additional provider integrations for supported environments |
+| Microsoft Foundry | env vars | Supported via @anthropic-ai/foundry-sdk |
 
 ## What Works
 
