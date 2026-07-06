@@ -1,11 +1,12 @@
+import { execFileSync } from 'child_process'
 import { execa } from 'execa'
-import { execSync_DEPRECATED } from './execSyncWrapper.js'
+
 
 async function whichNodeAsync(command: string): Promise<string | null> {
   if (process.platform === 'win32') {
     // On Windows, use where.exe and return the first result
-    const result = await execa(`where.exe ${command}`, {
-      shell: true,
+    // SECURITY: CWE-78 — Use execa with argument array to prevent command injection
+    const result = await execa('where.exe', [command], {
       stderr: 'ignore',
       reject: false,
     })
@@ -19,8 +20,8 @@ async function whichNodeAsync(command: string): Promise<string | null> {
   // On POSIX systems (macOS, Linux, WSL), use which
   // Cross-platform safe: Windows is handled above
   // eslint-disable-next-line custom-rules/no-cross-platform-process-issues
-  const result = await execa(`which ${command}`, {
-    shell: true,
+  // SECURITY: CWE-78 — Use execa with argument array to prevent command injection
+  const result = await execa('which', [command], {
     stderr: 'ignore',
     reject: false,
   })
@@ -33,7 +34,8 @@ async function whichNodeAsync(command: string): Promise<string | null> {
 function whichNodeSync(command: string): string | null {
   if (process.platform === 'win32') {
     try {
-      const result = execSync_DEPRECATED(`where.exe ${command}`, {
+      // SECURITY: CWE-78 — Use execFileSync with argument array to prevent command injection
+      const result = execFileSync('where.exe', [command], {
         encoding: 'utf-8',
         stdio: ['ignore', 'pipe', 'ignore'],
       })
@@ -45,7 +47,8 @@ function whichNodeSync(command: string): string | null {
   }
 
   try {
-    const result = execSync_DEPRECATED(`which ${command}`, {
+    // SECURITY: CWE-78 — Use execFileSync with argument array to prevent command injection
+    const result = execFileSync('which', [command], {
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
     })
