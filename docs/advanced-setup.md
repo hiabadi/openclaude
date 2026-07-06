@@ -157,6 +157,11 @@ export OPENAI_MODEL=gpt-4o
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `CLAUDE_CODE_USE_OPENAI` | Yes | Set to `1` to enable the OpenAI provider |
+| `CLAUDE_CODE_USE_GEMINI` | No | Set to `1` to enable the Google Gemini provider |
+| `CLAUDE_CODE_USE_GITHUB` | No | Set to `1` to enable the GitHub Models provider |
+| `CLAUDE_CODE_USE_BEDROCK` | No | Set to `1` to enable the AWS Bedrock provider |
+| `CLAUDE_CODE_USE_VERTEX` | No | Set to `1` to enable the Google Vertex AI provider |
+| `CLAUDE_CODE_USE_POWERSHELL_TOOL` | No | Set to `1` to enable the PowerShell tool (Windows only) |
 | `OPENAI_API_KEY` | Yes* | Your API key (`*` not needed for local models like Ollama or Atomic Chat) |
 | `OPENAI_MODEL` | Yes | Model name such as `gpt-4o`, `deepseek-chat`, or `llama3.3:70b` |
 | `OPENAI_BASE_URL` | No | API endpoint, defaulting to `https://api.openai.com/v1` |
