@@ -80,6 +80,14 @@ export OPENAI_MODEL=google/gemini-2.0-flash-001
 
 OpenRouter model availability changes over time. If a model stops working, try another current OpenRouter model before assuming the integration is broken.
 
+### Google Gemini (Native)
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=your-gemini-key
+export GEMINI_MODEL=gemini-2.0-flash
+```
+
 ### Ollama
 
 ```bash
@@ -163,6 +171,10 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_API_KEY` | Codex only | Codex or ChatGPT access token override |
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
+| `CLAUDE_CODE_USE_GEMINI` | No | Set to `1` to enable the Gemini provider |
+| `GEMINI_API_KEY` | Yes | Your Gemini API key |
+| `GEMINI_MODEL` | Yes | Model name such as `gemini-2.0-flash` |
+| `GEMINI_BASE_URL` | No | API endpoint, defaulting to `https://generativelanguage.googleapis.com/v1beta/openai` |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
