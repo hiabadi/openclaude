@@ -93,6 +93,16 @@ Replace `your-model-name` with the model name shown in LM Studio.
 
 No API key is needed for LM Studio local models (but uncomment the `OPENAI_API_KEY` line if you hit auth errors).
 
+### Option E: Google Gemini
+
+```bash
+export CLAUDE_CODE_USE_GEMINI=1
+export GEMINI_API_KEY=sk-your-key-here
+export GEMINI_MODEL=gemini-2.0-flash
+
+openclaude
+```
+
 ## 4. If `openclaude` Is Not Found
 
 Close the terminal, open a new one, and try again:
