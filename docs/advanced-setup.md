@@ -164,6 +164,22 @@ export OPENAI_MODEL=gpt-4o
 | `CODEX_AUTH_JSON_PATH` | Codex only | Path to a Codex CLI `auth.json` file |
 | `CODEX_HOME` | Codex only | Alternative Codex home directory |
 | `OPENCLAUDE_DISABLE_CO_AUTHORED_BY` | No | Suppress the default `Co-Authored-By` trailer in generated git commits |
+| `CLAUDE_CODE_USE_GEMINI` | No | Set to `1` to enable the Gemini provider |
+| `CLAUDE_CODE_USE_GITHUB` | No | Set to `1` to enable the GitHub Models provider |
+| `CLAUDE_CODE_USE_BEDROCK` | No | Set to `1` to enable the AWS Bedrock provider |
+| `CLAUDE_CODE_USE_VERTEX` | No | Set to `1` to enable the Google Vertex AI provider |
+| `CLAUDE_CODE_USE_FOUNDRY` | No | Set to `1` to enable the Anthropic Foundry provider |
+| `CLAUDE_CODE_SKIP_BEDROCK_AUTH` | No | Set to `1` to skip AWS auth resolution for Bedrock |
+| `CLAUDE_CODE_SKIP_VERTEX_AUTH` | No | Set to `1` to skip GCP auth resolution for Vertex |
+| `CLAUDE_CODE_SKIP_FOUNDRY_AUTH` | No | Set to `1` to skip Azure auth resolution for Foundry |
+| `AWS_BEARER_TOKEN_BEDROCK` | No | Bearer token for Bedrock API key authentication |
+| `ANTHROPIC_VERTEX_PROJECT_ID` | No | Your GCP project ID for Vertex AI |
+| `ANTHROPIC_BEDROCK_BASE_URL` | No | Override the base URL for the Bedrock API |
+| `API_TIMEOUT_MS` | No | Custom timeout for API requests in milliseconds |
+| `MAX_STRUCTURED_OUTPUT_RETRIES` | No | Max retries for structured output parsing (default 5) |
+| `CLAUDE_CODE_UNATTENDED_RETRY` | No | Set to `1` to retry 429/529 indefinitely with backoff |
+| `OPENCLAUDE_ENABLE_EXTENDED_KEYS` | No | Set to `1` to enable Kitty keyboard protocol for extended keys |
+| `CLAUDE_DEBUG` | No | Set to `1` to enable debug logging |
 
 You can also use `ANTHROPIC_MODEL` to override the model name. `OPENAI_MODEL` takes priority.
 
